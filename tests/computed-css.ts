@@ -18,12 +18,10 @@ const substituteVariables = (css: string, variables: Record<string, number | und
   return result
 }
 
-// What a browser computes for `property: css`, with lightningcss doing the arithmetic.
-// Only the given viewport unit is `screen` wide: a formula using another one gets a wrong value.
-export const computedValue = (
+const computedText = (
   property: string,
   css: string,
-  variables: Record<string, number | undefined> = {},
+  variables: Record<string, number | undefined>,
   viewport?: { unit: string; screen: number },
 ) => {
   const concrete = substituteVariables(css, variables).replace(
@@ -39,11 +37,19 @@ export const computedValue = (
   return rule.slice(`a{${property}:`.length, -'}'.length)
 }
 
-// A formula with a wrong unit is left as it was, not computed, so the whole value must be one number.
-export const numberAndUnit = (value: string) => {
+// What a browser computes for `property: css`, with lightningcss doing the arithmetic.
+// Only the given viewport unit is `screen` big: a formula using another one gets a wrong value.
+export const computedValue = (
+  property: string,
+  css: string,
+  variables: Record<string, number | undefined> = {},
+  viewport?: { unit: string; screen: number },
+) => {
+  const value = computedText(property, css, variables, viewport)
+  // A formula with a wrong unit is left as it was, so the whole value must be one number.
   const match = /^(-?\d*\.?\d+)(px|em|%)?$/.exec(value)
   if (!match) {
-    throw new Error(`not computed to a single value: ${value}`)
+    throw new Error(`${css} is not computed to a single value: ${value}`)
   }
   const [, number, unit = ''] = match
   return { number: Number(number), unit }
