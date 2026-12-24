@@ -98,7 +98,21 @@ Not on Next.js? Copy an example: [Vue](./examples/vue), [Lightning CSS](./exampl
 
 ## How do I…?
 
-Every result below is measured with the settings from the install steps (desktop design 1440, mobile design 375), unless a change is shown. Without Tailwind it works the same, straight in a CSS file (only the `@variant max-p1` in the settings is Tailwind's; write `@media (width < 768px) { :root { … } }` instead):
+Every result below is measured with the settings from the install steps (desktop design 1440, mobile design 375), unless a change is shown. It works without Tailwind too. Only the settings are written differently (split later changes the same way: desktop outside, mobile inside `@media`):
+
+```css
+:root {
+  --gum-draft: 1440;
+}
+
+@media (width < 768px) {
+  :root {
+    --gum-draft: 375;
+  }
+}
+```
+
+Then write straight in a CSS file:
 
 ```css
 .card {
@@ -146,7 +160,7 @@ Once the layout is capped with `vwc` and centered, anything positioned from the 
 
 ```html
 <div class="relative">
-  <div class="mx-auto w-[vwc(1440)]">Layout</div>
+  <div class="mx-auto w-[vwc(1440)] max-p1:w-[vwc(375)]">Layout</div>
   <div class="absolute top-0 left-[vwe(100)]">Sticker</div>
 </div>
 ```
@@ -162,7 +176,7 @@ Layout not centered? `--gum-align` says how much of the spare room goes to the l
 
 ```html
 <div class="relative [--gum-align:1]">
-  <div class="ml-auto w-[vwc(1440)]">Right-aligned layout</div>
+  <div class="ml-auto w-[vwc(1440)] max-p1:w-[vwc(375)]">Right-aligned layout</div>
   <div class="absolute top-0 left-[vwe(100)]">Sticker</div>
 </div>
 ```
@@ -246,7 +260,7 @@ vw(300, 1440) // 'calc(300 * 100vw / 1440)'
 
 If a name clashes with something else, rename it in the plugin. With the settings below, you write `gw(300)` in CSS instead of `vw`.
 
-PostCSS (`postcss.config.mjs`):
+PostCSS (`postcss.config.mjs` on Next.js; in the Vue example, pass `{ names: { vw: 'gw' } }` to `cssGum()` in `vite.config.js`):
 
 ```js
 const config = {

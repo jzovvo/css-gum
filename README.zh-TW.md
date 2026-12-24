@@ -98,7 +98,21 @@ export default config
 
 ## 我想做○○，怎麼寫？
 
-下面的結果都是用上面安裝的設定量的（桌機稿 1440、手機稿 375），有改設定的會寫出來。不用 Tailwind 也一樣，CSS 檔裡直接寫（只有設定裡的 `@variant max-p1` 是 Tailwind 的，換成 `@media (width < 768px) { :root { … } }`）：
+下面的結果都是用上面安裝的設定量的（桌機稿 1440、手機稿 375），有改設定的會寫出來。不用 Tailwind 也一樣用，只是設定要寫成這樣（後面改設定時照同樣的分法：桌機的放外面，手機的放 `@media` 裡）：
+
+```css
+:root {
+  --gum-draft: 1440;
+}
+
+@media (width < 768px) {
+  :root {
+    --gum-draft: 375;
+  }
+}
+```
+
+然後 CSS 檔裡直接寫：
 
 ```css
 .card {
@@ -146,7 +160,7 @@ export default config
 
 ```html
 <div class="relative">
-  <div class="mx-auto w-[vwc(1440)]">版面</div>
+  <div class="mx-auto w-[vwc(1440)] max-p1:w-[vwc(375)]">版面</div>
   <div class="absolute top-0 left-[vwe(100)]">貼紙</div>
 </div>
 ```
@@ -162,7 +176,7 @@ export default config
 
 ```html
 <div class="relative [--gum-align:1]">
-  <div class="ml-auto w-[vwc(1440)]">靠右的版面</div>
+  <div class="ml-auto w-[vwc(1440)] max-p1:w-[vwc(375)]">靠右的版面</div>
   <div class="absolute top-0 left-[vwe(100)]">貼紙</div>
 </div>
 ```
@@ -246,7 +260,7 @@ vw(300, 1440) // 'calc(300 * 100vw / 1440)'
 
 怕和別的東西撞名，可以在外掛裡改。下面這樣設，CSS 裡的 `vw` 改寫成 `gw(300)`。
 
-PostCSS（`postcss.config.mjs`）：
+PostCSS（Next.js 的 `postcss.config.mjs`；Vue 範例是把 `{ names: { vw: 'gw' } }` 傳給 `vite.config.js` 裡的 `cssGum()`）：
 
 ```js
 const config = {
