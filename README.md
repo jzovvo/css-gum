@@ -288,7 +288,7 @@ export default {
 
 ## Why is nothing happening?
 
-Look at the terminal first: a mistake in a function prints `[css-gum warn]`, and the page still opens.
+Look at the terminal first: a mistake in the arguments prints `[css-gum warn]`, and the page still opens. A misspelled name prints nothing, because css-gum cannot tell whether it is someone else's function.
 
 **No style at all?** Check that your global CSS has `--gum-draft` (`--gum-draft-h` for `vh`). The build does not fail without it.
 
