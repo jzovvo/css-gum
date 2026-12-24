@@ -71,9 +71,6 @@
   "files": [
     "dist"
   ],
-  "dependencies": {
-    "zod": "^4.1.1"
-  },
   "devDependencies": {
     "@eslint/js": "^9.34.0",
     "@stylistic/eslint-plugin": "^5.2.3",

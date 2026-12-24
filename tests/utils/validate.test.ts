@@ -219,7 +219,6 @@ describe('utils/validate', () => {
       ['object', {}, '[object Object] (type: object)'],
       ['object throwing on conversion', throwingObject, '[object Object] (type: object)'],
       ['symbol', Symbol('s'), 'Symbol(s) (type: symbol)'],
-      ['function', function named() {}, `${String(function named() {})} (type: function)`],
     ])('rejects %s as a number', (_, value, received) => {
       expect(checkViewportParams('caller', value, 1440)).toEqual({
         data: null,

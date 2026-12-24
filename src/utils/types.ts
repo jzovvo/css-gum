@@ -1,20 +1,10 @@
-import {z} from 'zod'
+export type Pixel = number
 
-export const pixelSchema = z.coerce.number()
+export type DesignDraft = number
 
-export const designDraftSchema = z.coerce.number()
+export type Percent = number
 
-export const percentSchema = z.coerce.number()
-
-export const spaceFlagSchema = z.coerce.number().pipe(z.union([z.literal(1), z.literal(0)]))
-
-export type Pixel = z.infer<typeof pixelSchema>
-
-export type DesignDraft = z.infer<typeof designDraftSchema>
-
-export type Percent = z.infer<typeof percentSchema>
-
-export type SpaceFlag = z.infer<typeof spaceFlagSchema>
+export type SpaceFlag = 0 | 1
 
 export type Order = 'asc' | 'desc'
 
