@@ -1,10 +1,10 @@
 <template>
   <main>
     <header class="layout"><h1>Resize the window</h1></header>
-    <div class="box scale">vw(300)</div>
-    <div class="box capped">vwc(300)</div>
+    <div class="box scale">vw(300), mobile 160</div>
+    <div class="box capped">vwc(300), mobile 160</div>
     <div class="row">
-      <div class="box pinned">left: vwe(100)</div>
+      <div class="box pinned">left: vwe(100), mobile 20</div>
     </div>
   </main>
 </template>
