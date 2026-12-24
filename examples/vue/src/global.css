@@ -1,0 +1,18 @@
+:root {
+  --gum-draft: 1440;
+  --gum-max: 1920;
+}
+
+@media (width < 768px) {
+  :root {
+    --gum-draft: 375;
+    --gum-max: initial;
+  }
+}
+
+body {
+  margin: 0;
+  background: #1c1917;
+  color: white;
+  font-family: sans-serif;
+}

@@ -76,6 +76,16 @@ In the GitHub repository, go to Settings → Secrets and variables → Actions a
 
 ✅ `NPM_TOKEN` is no longer listed.
 
+### 7. Point the examples at npm (after v2.0.0 is published only)
+
+The three folders in `examples/` install css-gum from this repository (`file:../..`), because v2 was not on npm when they were written. Once it is:
+
+1. In each `package.json`, change `"css-gum": "file:../.."` to `"css-gum": "^2.0.0"`, then run `npm install` in that folder.
+2. Delete the `turbopack` setting in `examples/nextjs/next.config.ts`.
+3. In each example's `README.md` and `README.zh-TW.md`, remove the step that builds the repository first.
+
+✅ Each example installs and builds in a copy of its folder outside the repository.
+
 ## 🛑 Not Publishing a Staged Version
 
 1. Reject it on npm: **Staged Packages** → **Reject**, or `npm stage reject <stage-id>`. Both ask for 2FA.
