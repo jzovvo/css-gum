@@ -1,6 +1,0 @@
-{
-  "*.{ts,tsx,js,jsx}": [
-    "eslint --fix",
-    "bash -c 'npm run test:run'"
-  ]
-}

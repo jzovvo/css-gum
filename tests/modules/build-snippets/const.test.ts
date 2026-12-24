@@ -1,4 +1,4 @@
-import {describe, it, expect} from 'vitest'
+import { describe, it, expect } from 'vitest'
 import {
   CSS_SNIPPET_SCOPE_SYNTAX_INDENT,
   CSS_SNIPPET_SCOPE_SYNTAX_BRACKET,
@@ -29,8 +29,11 @@ describe('modules/build-snippets/const', () => {
     it('should have correct CSS scope combining all CSS types', () => {
       expect(DEFAULT_SNIPPET.scopeCss).toEqual([
         'html',
-        'sass', 'stylus', // indent syntax
-        'css', 'scss', 'less', // bracket syntax
+        'sass',
+        'stylus', // indent syntax
+        'css',
+        'scss',
+        'less', // bracket syntax
       ])
     })
 

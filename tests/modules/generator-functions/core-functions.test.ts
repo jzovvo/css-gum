@@ -1,5 +1,5 @@
-import {describe, it, expect} from 'vitest'
-import {genFuncsCore} from '../../../src/modules/generator-functions/core-functions'
+import { describe, it, expect } from 'vitest'
+import { genFuncsCore } from '../../../src/modules/generator-functions/core-functions'
 
 describe('modules/generator-functions/core-functions', () => {
   describe('genFuncsCore', () => {
@@ -120,7 +120,9 @@ describe('modules/generator-functions/core-functions', () => {
       expect(result.core.vwc(144, 1440, 1)).toBe('min(144px, 10vw) ')
 
       expect(result.core.vwe(144, 1440)).toBe('calc((100vw - 1440px) * 0.5 + 144px)')
-      expect((result.core.vwe as any)(144, 1440, 0.5, 1)).toBe('calc((100vw - 1440px) * 0.5 + 144px) ')
+      expect((result.core.vwe as any)(144, 1440, 0.5, 1)).toBe(
+        'calc((100vw - 1440px) * 0.5 + 144px) ',
+      )
 
       expect(result.core.percent(25, 100)).toBe('25%')
       expect(result.core.percent(25, 100, 1)).toBe('25% ')
@@ -140,11 +142,13 @@ describe('modules/generator-functions/core-functions', () => {
       expect(result.core.percent(25, 100, 0)).toBe('25%')
 
       expect(result.core.vw(144, 1440, 1)).toBe('10vw ')
-      expect((result.core.vwe as any)(144, 1440, 0.5, 1)).toBe('calc((100vw - 1440px) * 0.5 + 144px) ')
+      expect((result.core.vwe as any)(144, 1440, 0.5, 1)).toBe(
+        'calc((100vw - 1440px) * 0.5 + 144px) ',
+      )
     })
 
     it('should handle spaceOverride for all viewport variants', () => {
-      const result = genFuncsCore({space: 0})
+      const result = genFuncsCore({ space: 0 })
 
       expect(result.core.dvw(144, 1440, 1)).toBe('10dvw ')
       expect(result.core.lvw(144, 1440, 1)).toBe('10lvw ')
@@ -154,9 +158,15 @@ describe('modules/generator-functions/core-functions', () => {
       expect(result.core.lvwc(144, 1440, 1)).toBe('min(144px, 10lvw) ')
       expect(result.core.svwc(144, 1440, 1)).toBe('min(144px, 10svw) ')
 
-      expect((result.core.dvwe as any)(144, 1440, 0.5, 0)).toBe('calc((100dvw - 1440px) * 0.5 + 144px)')
-      expect((result.core.lvwe as any)(144, 1440, 0.5, 0)).toBe('calc((100lvw - 1440px) * 0.5 + 144px)')
-      expect((result.core.svwe as any)(144, 1440, 0.5, 0)).toBe('calc((100svw - 1440px) * 0.5 + 144px)')
+      expect((result.core.dvwe as any)(144, 1440, 0.5, 0)).toBe(
+        'calc((100dvw - 1440px) * 0.5 + 144px)',
+      )
+      expect((result.core.lvwe as any)(144, 1440, 0.5, 0)).toBe(
+        'calc((100lvw - 1440px) * 0.5 + 144px)',
+      )
+      expect((result.core.svwe as any)(144, 1440, 0.5, 0)).toBe(
+        'calc((100svw - 1440px) * 0.5 + 144px)',
+      )
     })
   })
 })

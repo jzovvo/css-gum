@@ -1,6 +1,4 @@
-import type {SpaceFlag, Order} from '../../utils/types'
-
-
+import type { SpaceFlag, Order } from '../../utils/types'
 
 export interface PropsSpace {
   space?: SpaceFlag

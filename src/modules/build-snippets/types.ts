@@ -1,4 +1,4 @@
-import type {Order, VSCodeLanguageIdentifier} from '../../utils/types'
+import type { Order, VSCodeLanguageIdentifier } from '../../utils/types'
 
 export interface RWD {
   points: number[]

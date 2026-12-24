@@ -1,5 +1,5 @@
-import {describe, it, expect} from 'vitest'
-import {normalizePoints} from '../../src/utils/point-utils'
+import { describe, it, expect } from 'vitest'
+import { normalizePoints } from '../../src/utils/point-utils'
 
 describe('utils/point-utils', () => {
   describe('normalizePoints', () => {

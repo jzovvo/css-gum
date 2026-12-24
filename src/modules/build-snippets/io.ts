@@ -1,7 +1,7 @@
-import {consoleWarn} from '../../utils/console'
+import { consoleWarn } from '../../utils/console'
 import fs from 'fs'
-import {dirname} from 'path'
-import type {SnippetConfig} from '../../utils/types'
+import { dirname } from 'path'
+import type { SnippetConfig } from '../../utils/types'
 
 const readExistingSnippets = (filePath: string): Record<string, SnippetConfig> => {
   try {
@@ -26,8 +26,11 @@ const readExistingSnippets = (filePath: string): Record<string, SnippetConfig> =
 
   return {}
 }
-const mergeSnippets = (existing: Record<string, SnippetConfig>, newSnippets: Record<string, SnippetConfig>): Record<string, SnippetConfig> => {
-  return {...existing, ...newSnippets}
+const mergeSnippets = (
+  existing: Record<string, SnippetConfig>,
+  newSnippets: Record<string, SnippetConfig>,
+): Record<string, SnippetConfig> => {
+  return { ...existing, ...newSnippets }
 }
 
 export const writeSnippetsToFiles = (snippets: Record<string, SnippetConfig>, output: string[]) => {
@@ -39,7 +42,7 @@ export const writeSnippetsToFiles = (snippets: Record<string, SnippetConfig>, ou
     const content = JSON.stringify(mergedSnippets, null, 2)
 
     if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, {recursive: true})
+      fs.mkdirSync(dir, { recursive: true })
     }
 
     try {

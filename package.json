@@ -2,7 +2,23 @@
   "name": "css-gum",
   "version": "1.4.3",
   "description": "Make your responsive designs stretch like gum – seamlessly elastic across all screen sizes. This toolkit transforms complex viewport calculations into simple, intuitive functions, and automatically generates VSCode snippets, allowing you to effortlessly integrate efficient responsive workflows.",
-  "type": "module",
+  "keywords": [
+    "css",
+    "css-units",
+    "design-draft scaling",
+    "px-to-vh",
+    "px-to-vw",
+    "responsive",
+    "rwd",
+    "vh",
+    "viewport",
+    "vw"
+  ],
+  "homepage": "https://github.com/jzovvo/css-gum#readme",
+  "bugs": {
+    "url": "https://github.com/jzovvo/css-gum/issues"
+  },
+  "license": "MIT",
   "author": {
     "name": "jzovvo",
     "email": "jzovvo@gmail.com",
@@ -22,27 +38,10 @@
       "url": "https://jzovvo.dev/"
     }
   ],
-  "license": "MIT",
-  "keywords": [
-    "css",
-    "viewport",
-    "vw",
-    "vh",
-    "px-to-vw",
-    "px-to-vh",
-    "responsive",
-    "design-draft scaling",
-    "css-units",
-    "rwd"
-  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/jzovvo/css-gum"
+    "url": "git+https://github.com/jzovvo/css-gum.git"
   },
-  "bugs": {
-    "url": "https://github.com/jzovvo/css-gum/issues"
-  },
-  "homepage": "https://github.com/jzovvo/css-gum#readme",
   "funding": [
     {
       "type": "ko-fi",
@@ -53,59 +52,48 @@
       "url": "https://portaly.cc/jzovvo/support"
     }
   ],
-  "main": "./dist/index.browser.cjs",
-  "module": "./dist/index.browser.js",
-  "types": "./dist/index.browser.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.browser.d.ts",
-      "import": "./dist/index.browser.js",
-      "require": "./dist/index.browser.cjs"
-    },
-    "./node": {
-      "types": "./dist/index.node.d.ts",
-      "import": "./dist/index.node.js",
-      "require": "./dist/index.node.cjs"
-    }
-  },
   "files": [
     "dist"
   ],
-  "dependencies": {
-    "zod": "^4.1.1"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.34.0",
-    "@stylistic/eslint-plugin": "^5.2.3",
-    "@types/node": "^24.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.40.0",
-    "@typescript-eslint/parser": "^8.40.0",
-    "@vitest/coverage-v8": "^3.2.4",
-    "@vitest/ui": "^3.2.4",
-    "eslint": "^9.34.0",
-    "eslint-plugin-import": "^2.32.0",
-    "husky": "^9.1.7",
-    "lint-staged": "^16.1.5",
-    "tsup": "^8.5.0",
-    "typescript": "^5.9.2",
-    "vitest": "^3.2.4"
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.mjs",
+    "./node": "./dist/node.mjs",
+    "./package.json": "./package.json"
   },
   "scripts": {
-    "dev": "tsup --watch",
-    "build": "tsup",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "npm run lint:fix",
+    "dev": "tsdown --watch",
+    "build": "tsdown && vitest run -c check-entries/vitest.config.ts && tsc -p check-entries --pretty",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
     "test:run": "vitest run",
-    "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
+    "fix": "(oxlint --fix --silent && oxfmt || oxfmt) && oxlint",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:run",
     "prepublishOnly": "npm run release:check",
-    "prepare": "husky",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "release:patch": "npm run release:check && npm version patch && git push origin master --tags",
     "release:minor": "npm run release:check && npm version minor && git push origin master --tags",
     "release:major": "npm run release:check && npm version major && git push origin master --tags",
-    "release:check": "npm run lint:fix && npm run typecheck && npm run test:coverage && npm run build"
+    "release:check": "npm run check && npm run build"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@types/node": "^22.20.8",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-plugin-eslint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

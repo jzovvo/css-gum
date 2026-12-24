@@ -1,12 +1,32 @@
-import {describe, it, expect, vi, beforeEach} from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
-  vw, dvw, lvw, svw,
-  vwc, dvwc, lvwc, svwc,
-  vwe, dvwe, lvwe, svwe,
-  vh, dvh, lvh, svh,
-  vhc, dvhc, lvhc, svhc,
-  vhe, dvhe, lvhe, svhe,
-  percent, em, lh,
+  vw,
+  dvw,
+  lvw,
+  svw,
+  vwc,
+  dvwc,
+  lvwc,
+  svwc,
+  vwe,
+  dvwe,
+  lvwe,
+  svwe,
+  vh,
+  dvh,
+  lvh,
+  svh,
+  vhc,
+  dvhc,
+  lvhc,
+  svhc,
+  vhe,
+  dvhe,
+  lvhe,
+  svhe,
+  percent,
+  em,
+  lh,
 } from '../../../src/modules/core'
 import * as console from '../../../src/utils/console'
 
@@ -135,7 +155,6 @@ describe('modules/core', () => {
   })
 
   describe('special cases', () => {
-
     it('should handle zero values', () => {
       expect(vw(0, 1440)).toBe('0')
       expect(vwc(0, 1440)).toBe('0')
@@ -144,7 +163,9 @@ describe('modules/core', () => {
 
     it('should handle invalid inputs with error reporting', () => {
       expect(vw('invalid' as any, 1440)).toBe('')
-      expect(console.consoleError).toHaveBeenCalledWith(expect.stringContaining('pixel expected number'))
+      expect(console.consoleError).toHaveBeenCalledWith(
+        expect.stringContaining('pixel expected number'),
+      )
     })
 
     it('should handle division by zero gracefully', () => {
@@ -177,21 +198,29 @@ describe('modules/core', () => {
     it('should handle invalid space flag inputs', () => {
       vi.clearAllMocks()
       expect(vw(144, 1440, 'invalid' as any)).toBe('')
-      expect(console.consoleError).toHaveBeenCalledWith(expect.stringContaining('space expected 1 | 0'))
+      expect(console.consoleError).toHaveBeenCalledWith(
+        expect.stringContaining('space expected 1 | 0'),
+      )
     })
 
     it('should handle invalid space flag with valid viewport params', () => {
       vi.clearAllMocks()
       expect(vw(144, 1440, 2 as any)).toBe('')
-      expect(console.consoleError).toHaveBeenCalledWith(expect.stringContaining('space expected 1 | 0, received 2'))
+      expect(console.consoleError).toHaveBeenCalledWith(
+        expect.stringContaining('space expected 1 | 0, received 2'),
+      )
     })
 
     it('should handle both invalid viewport and space params', () => {
       vi.clearAllMocks()
       expect(vw('invalid' as any, 'invalid' as any, 'invalid' as any)).toBe('')
       expect(console.consoleError).toHaveBeenCalledTimes(2)
-      expect(console.consoleError).toHaveBeenCalledWith(expect.stringContaining('pixel expected number'))
-      expect(console.consoleError).toHaveBeenCalledWith(expect.stringContaining('space expected 1 | 0'))
+      expect(console.consoleError).toHaveBeenCalledWith(
+        expect.stringContaining('pixel expected number'),
+      )
+      expect(console.consoleError).toHaveBeenCalledWith(
+        expect.stringContaining('space expected 1 | 0'),
+      )
     })
 
     it('should handle clamp function error cases', () => {

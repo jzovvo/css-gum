@@ -4,13 +4,11 @@ import '../css/tailwind/normal.css'
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: React.ReactNode
 }>) {
   return (
     <html lang="en">
-      <body className="font-bold">
-        {children}
-      </body>
+      <body className="font-bold">{children}</body>
     </html>
   )
 }

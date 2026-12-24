@@ -1,31 +1,44 @@
-import {designDraftSchema, percentSchema, pixelSchema, spaceFlagSchema} from './types'
-import type {z} from 'zod'
+import type { SpaceFlag } from './types'
 
 const safeStringify = (value: unknown): string => {
   return typeof value === 'symbol' ? value.toString() : String(value)
 }
 
+type Parser<T> = (value: unknown) => T | undefined
+
+const parseNumber: Parser<number> = (value) => {
+  try {
+    const coerced = Number(value)
+    return Number.isFinite(coerced) ? coerced : undefined
+  } catch {
+    return undefined
+  }
+}
+
+const parseSpaceFlag: Parser<SpaceFlag> = (value) => {
+  const coerced = parseNumber(value)
+  return coerced === 0 || coerced === 1 ? coerced : undefined
+}
+
 type ValidationConfig<T> = {
-  schema: z.ZodSchema<T>
+  parse: Parser<T>
   paramName: string
   expectedType: string
 }
 
-const createValidator = <T extends readonly ValidationConfig<unknown>[]>(
-  ...configs: T
-) => {
+const createValidator = <T extends readonly ValidationConfig<unknown>[]>(...configs: T) => {
   return (caller: string, ...values: unknown[]) => {
     const results = configs.map((config, index) => ({
-      result: config.schema.safeParse(values[index]),
+      data: config.parse(values[index]),
       config,
       value: values[index],
     }))
 
-    const allSuccess = results.every(r => r.result.success)
+    const allSuccess = results.every((r) => r.data !== undefined)
 
     if (allSuccess) {
       return {
-        data: results.map(r => r.result.data) as {
+        data: results.map((r) => r.data) as {
           [K in keyof T]: T[K] extends ValidationConfig<infer U> ? U : never
         },
         error: null,
@@ -33,8 +46,11 @@ const createValidator = <T extends readonly ValidationConfig<unknown>[]>(
     }
 
     const errorMessages = results
-      .filter(r => !r.result.success)
-      .map(r => `${r.config.paramName} expected ${r.config.expectedType}, received ${safeStringify(r.value)} (type: ${typeof r.value})`)
+      .filter((r) => r.data === undefined)
+      .map(
+        (r) =>
+          `${r.config.paramName} expected ${r.config.expectedType}, received ${safeStringify(r.value)} (type: ${typeof r.value})`,
+      )
 
     return {
       data: null,
@@ -45,11 +61,11 @@ const createValidator = <T extends readonly ValidationConfig<unknown>[]>(
 
 const createSingleValidator = <T>(config: ValidationConfig<T>) => {
   return (caller: string, value: unknown) => {
-    const result = config.schema.safeParse(value)
+    const data = config.parse(value)
 
-    if (result.success) {
+    if (data !== undefined) {
       return {
-        data: result.data,
+        data,
         error: null,
       }
     }
@@ -65,23 +81,23 @@ const createSingleValidator = <T>(config: ValidationConfig<T>) => {
 }
 
 export const checkViewportParams = createValidator(
-  {schema: pixelSchema, paramName: 'pixel', expectedType: 'number'},
-  {schema: designDraftSchema, paramName: 'designDraft', expectedType: 'number'},
+  { parse: parseNumber, paramName: 'pixel', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'designDraft', expectedType: 'number' },
 )
 
 export const checkPercentParams = createValidator(
-  {schema: percentSchema, paramName: 'child', expectedType: 'number'},
-  {schema: percentSchema, paramName: 'parent', expectedType: 'number'},
+  { parse: parseNumber, paramName: 'child', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'parent', expectedType: 'number' },
 )
 
 export const checkDesignDraftScalingParams = createValidator(
-  {schema: pixelSchema, paramName: 'pixel', expectedType: 'number'},
-  {schema: designDraftSchema, paramName: 'designDraft', expectedType: 'number'},
-  {schema: percentSchema, paramName: 'percent', expectedType: 'number'},
+  { parse: parseNumber, paramName: 'pixel', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'designDraft', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'percent', expectedType: 'number' },
 )
 
 export const checkSpaceFlag = createSingleValidator({
-  schema: spaceFlagSchema,
+  parse: parseSpaceFlag,
   paramName: 'space',
   expectedType: '1 | 0',
 })

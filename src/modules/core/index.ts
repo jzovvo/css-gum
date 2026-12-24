@@ -1,11 +1,44 @@
-import type {DesignDraft, Percent, Pixel, SpaceFlag} from '../../utils/types'
-import {cssPxToVhe, cssPxToVwe, cssEm, cssLh, cssPercent, cssPxToVh, cssPxToVhc, cssPxToVw, cssPxToVwc, cssPxToDvw, cssPxToLvw, cssPxToSvw, cssPxToDvh, cssPxToLvh, cssPxToSvh, cssPxToDvwc, cssPxToLvwc, cssPxToSvwc, cssPxToDvhc, cssPxToLvhc, cssPxToSvhc, cssPxToDvwe, cssPxToLvwe, cssPxToSvwe, cssPxToDvhe, cssPxToLvhe, cssPxToSvhe} from '../utils'
-import {checkDesignDraftScalingParams, checkPercentParams, checkSpaceFlag, checkViewportParams} from '../../utils/validate'
-import {consoleError} from '../../utils/console'
+import type { DesignDraft, Percent, Pixel, SpaceFlag } from '../../utils/types'
+import {
+  cssPxToVhe,
+  cssPxToVwe,
+  cssEm,
+  cssLh,
+  cssPercent,
+  cssPxToVh,
+  cssPxToVhc,
+  cssPxToVw,
+  cssPxToVwc,
+  cssPxToDvw,
+  cssPxToLvw,
+  cssPxToSvw,
+  cssPxToDvh,
+  cssPxToLvh,
+  cssPxToSvh,
+  cssPxToDvwc,
+  cssPxToLvwc,
+  cssPxToSvwc,
+  cssPxToDvhc,
+  cssPxToLvhc,
+  cssPxToSvhc,
+  cssPxToDvwe,
+  cssPxToLvwe,
+  cssPxToSvwe,
+  cssPxToDvhe,
+  cssPxToLvhe,
+  cssPxToSvhe,
+} from '../utils'
+import {
+  checkDesignDraftScalingParams,
+  checkPercentParams,
+  checkSpaceFlag,
+  checkViewportParams,
+} from '../../utils/validate'
+import { consoleError } from '../../utils/console'
 
 const exec = <T>(
-  paramsResult: {data: T | null; error: string | null},
-  spaceResult: {data: SpaceFlag | null; error: string | null},
+  paramsResult: { data: T | null; error: string | null },
+  spaceResult: { data: SpaceFlag | null; error: string | null },
   executor: (data: T) => string,
 ) => {
   if (paramsResult.data && spaceResult.data !== null) {
@@ -19,55 +52,61 @@ const exec = <T>(
   return ''
 }
 
-const genCssViewport = (callerName: string, utilsFunction: typeof cssPxToVw) => (pixel: Pixel, designDraft: DesignDraft, space: SpaceFlag = 0) => {
-  const caller = `${callerName}(${pixel},${designDraft},${space})`
+const genCssViewport =
+  (callerName: string, utilsFunction: typeof cssPxToVw) =>
+  (pixel: Pixel, designDraft: DesignDraft, space: SpaceFlag = 0) => {
+    const caller = `${callerName}(${pixel},${designDraft},${space})`
 
-  return exec(
-    checkViewportParams(caller, pixel, designDraft),
-    checkSpaceFlag(caller, space),
-    (data) => utilsFunction(data[1])(data[0]),
-  )
-}
+    return exec(
+      checkViewportParams(caller, pixel, designDraft),
+      checkSpaceFlag(caller, space),
+      (data) => utilsFunction(data[1])(data[0]),
+    )
+  }
 
-const genCssClamp = (callerName: string, utilsFunction: typeof cssPxToVwc) => (pixel: Pixel, designDraft: DesignDraft, space: SpaceFlag = 0) => {
-  const caller = `${callerName}(${pixel},${designDraft},${space})`
+const genCssClamp =
+  (callerName: string, utilsFunction: typeof cssPxToVwc) =>
+  (pixel: Pixel, designDraft: DesignDraft, space: SpaceFlag = 0) => {
+    const caller = `${callerName}(${pixel},${designDraft},${space})`
 
-  return exec(
-    checkViewportParams(caller, pixel, designDraft),
-    checkSpaceFlag(caller, space),
-    (data) => utilsFunction(data[1])(data[0]),
-  )
-}
+    return exec(
+      checkViewportParams(caller, pixel, designDraft),
+      checkSpaceFlag(caller, space),
+      (data) => utilsFunction(data[1])(data[0]),
+    )
+  }
 
-const genCssExtend = (callerName: string, utilsFunction: typeof cssPxToVwe) => (pixel: Pixel, designDraft: DesignDraft, percent: Percent = 0.5, space: SpaceFlag = 0) => {
-  const caller = `${callerName}(${pixel},${designDraft},${percent},${space})`
+const genCssExtend =
+  (callerName: string, utilsFunction: typeof cssPxToVwe) =>
+  (pixel: Pixel, designDraft: DesignDraft, percent: Percent = 0.5, space: SpaceFlag = 0) => {
+    const caller = `${callerName}(${pixel},${designDraft},${percent},${space})`
 
-  return exec(
-    checkDesignDraftScalingParams(caller, pixel, designDraft, percent),
-    checkSpaceFlag(caller, space),
-    (data) => utilsFunction(data[1])(data[2])(data[0]),
-  )
-}
+    return exec(
+      checkDesignDraftScalingParams(caller, pixel, designDraft, percent),
+      checkSpaceFlag(caller, space),
+      (data) => utilsFunction(data[1])(data[2])(data[0]),
+    )
+  }
 
-const genCssPercent = (callerName: string, utilsFunction: typeof cssPercent) => (child: Percent, parent: Percent, space: SpaceFlag = 0) => {
-  const caller = `${callerName}(${child},${parent},${space})`
+const genCssPercent =
+  (callerName: string, utilsFunction: typeof cssPercent) =>
+  (child: Percent, parent: Percent, space: SpaceFlag = 0) => {
+    const caller = `${callerName}(${child},${parent},${space})`
 
-  return exec(
-    checkPercentParams(caller, child, parent),
-    checkSpaceFlag(caller, space),
-    (data) => utilsFunction(data[1])(data[0]),
-  )
-}
+    return exec(checkPercentParams(caller, child, parent), checkSpaceFlag(caller, space), (data) =>
+      utilsFunction(data[1])(data[0]),
+    )
+  }
 
-const genCssFont = (callerName: string, utilsFunction: typeof cssEm) => (child: Percent, parent: Percent, space: SpaceFlag = 0) => {
-  const caller = `${callerName}(${child},${parent},${space})`
+const genCssFont =
+  (callerName: string, utilsFunction: typeof cssEm) =>
+  (child: Percent, parent: Percent, space: SpaceFlag = 0) => {
+    const caller = `${callerName}(${child},${parent},${space})`
 
-  return exec(
-    checkPercentParams(caller, child, parent),
-    checkSpaceFlag(caller, space),
-    (data) => utilsFunction(data[0], data[1]),
-  )
-}
+    return exec(checkPercentParams(caller, child, parent), checkSpaceFlag(caller, space), (data) =>
+      utilsFunction(data[0], data[1]),
+    )
+  }
 
 export const vw = genCssViewport('vw', cssPxToVw)
 export const dvw = genCssViewport('dvw', cssPxToDvw)

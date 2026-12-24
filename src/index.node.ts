@@ -3,8 +3,8 @@ import * as Gen from './modules/generator-functions'
 import * as Util from './modules/utils'
 import * as BuildSnippetsGenerator from './modules/build-snippets'
 import * as BuildConfigsGenerator from './modules/build-configs'
-import {writeSnippetsToFiles} from './modules/build-snippets/io'
-import {writeConfigToFiles} from './modules/build-configs/io'
+import { writeSnippetsToFiles } from './modules/build-snippets/io'
+import { writeConfigToFiles } from './modules/build-configs/io'
 
 const Snippet = {
   ...BuildSnippetsGenerator,
@@ -16,4 +16,4 @@ const Config = {
   writeConfigToFiles,
 }
 
-export {Core, Gen, Util, Snippet, Config}
+export { Core, Gen, Util, Snippet, Config }

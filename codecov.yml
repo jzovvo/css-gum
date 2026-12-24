@@ -10,6 +10,6 @@ coverage:
         threshold: 5%
 
 comment:
-  layout: "reach,diff,flags,files,footer"
+  layout: 'reach,diff,flags,files,footer'
   behavior: default
   require_changes: false

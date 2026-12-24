@@ -15,14 +15,19 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '20.x'
+          # Staged publishing needs npm 11.15.0 or later; Node 24.23.0 ships 11.21.3
+          # https://docs.npmjs.com/staged-publishing
+          # https://nodejs.org/dist/index.json
+          node-version: '^24.23.0'
           registry-url: 'https://registry.npmjs.org'
-          cache: 'npm'
+          # Never build a release from a cache
+          # https://docs.npmjs.com/trusted-publishers
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
@@ -30,18 +35,16 @@ jobs:
       - name: Run full test suite
         run: npm run release:check
 
-      - name: Publish to NPM
-        run: npm publish --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Stage on npm
+        run: npm stage publish
 
-      - name: Create GitHub Release
+      - name: Draft GitHub Release
         if: success()
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
-          draft: false
+          draft: true
           prerelease: false
           body: |
             ## 🚀 css-gum ${{ github.ref_name }}

@@ -1,5 +1,5 @@
-import {describe, it, expect, vi, beforeEach} from 'vitest'
-import {consoleError, consoleWarn} from '../../src/utils/console'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { consoleError, consoleWarn } from '../../src/utils/console'
 
 describe('utils/console', () => {
   beforeEach(() => {

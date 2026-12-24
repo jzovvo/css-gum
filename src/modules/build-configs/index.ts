@@ -1,1 +1,1 @@
-export {genTailwindBreakpointConfig} from './generator'
+export { genTailwindBreakpointConfig } from './generator'

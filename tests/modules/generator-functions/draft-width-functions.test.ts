@@ -1,5 +1,5 @@
-import {describe, it, expect} from 'vitest'
-import {genFuncsDraftWidth} from '../../../src/modules/generator-functions/draft-width-functions'
+import { describe, it, expect } from 'vitest'
+import { genFuncsDraftWidth } from '../../../src/modules/generator-functions/draft-width-functions'
 
 describe('modules/generator-functions/draft-width-functions', () => {
   describe('genFuncsDraftWidth', () => {
@@ -87,7 +87,6 @@ describe('modules/generator-functions/draft-width-functions', () => {
 
       expect(result.VSCodeSnippet.customVw0.prefix).toBe('customVw0')
     })
-
   })
 
   describe('spaceOverride functionality', () => {
