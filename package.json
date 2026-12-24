@@ -63,7 +63,7 @@
   },
   "scripts": {
     "dev": "tsdown --watch",
-    "build": "tsdown && node scripts/check-entries.mjs",
+    "build": "tsdown && vitest run -c check-entries/vitest.config.ts && tsc -p check-entries --pretty",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
