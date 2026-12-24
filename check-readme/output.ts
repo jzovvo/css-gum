@@ -1,6 +1,6 @@
 import { transform } from 'lightningcss'
-import postcss from 'postcss'
-import type { AtRule, Container, Declaration, Document, Rule } from 'postcss'
+import postcss, { AtRule, Rule } from 'postcss'
+import type { Container, Declaration, Document } from 'postcss'
 import { formulaOf, gumNames } from '../src/formulas'
 import type { Written } from './readme'
 
@@ -24,12 +24,12 @@ const contextOf = (decl: Declaration) => {
   let selectors: string[] | undefined
   const media: string[] = []
   for (let node: Container | Document | undefined = decl.parent; node; node = node.parent) {
-    if (node.type === 'rule') {
-      selectors ??= (node as Rule).selector
+    if (node instanceof Rule) {
+      selectors ??= node.selector
         .split(/(?<!\\),/)
         .map((selector) => selector.replace(/\[data-v-\w+\]|\\/g, '').trim())
-    } else if (node.type === 'atrule' && (node as AtRule).name === 'media') {
-      media.push((node as AtRule).params)
+    } else if (node instanceof AtRule && node.name === 'media') {
+      media.push(node.params)
     }
   }
   return { selectors: selectors ?? [], media }
@@ -45,22 +45,23 @@ const declarationsIn = (stylesheets: string[]) => {
   return built
 }
 
+const comparisons = new Map([
+  ['width<', (width: number, limit: number) => width < limit],
+  ['width>=', (width: number, limit: number) => width >= limit],
+  ['max-width:', (width: number, limit: number) => width <= limit],
+  ['min-width:', (width: number, limit: number) => width >= limit],
+])
+
 const matches = (query: string, width: number) => {
-  const found = /^(notalland)?\((width<|width>=|max-width:|min-width:)([\d.]+)px\)$/.exec(
-    query.replace(/\s/g, ''),
-  )
-  if (!found) {
+  const [, not, comparison, limit] =
+    /^(notalland)?\((width<|width>=|max-width:|min-width:)([\d.]+)px\)$/.exec(
+      query.replace(/\s/g, ''),
+    ) ?? []
+  const compare = comparisons.get(comparison)
+  if (!compare) {
     throw new Error(`cannot tell which screens "@media ${query}" matches`)
   }
-  const [, not, comparison, breakpoint] = found
-  const limit = Number(breakpoint)
-  const result = {
-    'width<': width < limit,
-    'width>=': width >= limit,
-    'max-width:': width <= limit,
-    'min-width:': width >= limit,
-  }[comparison] as boolean
-  return not ? !result : result
+  return compare(width, Number(limit)) !== Boolean(not)
 }
 
 const appliesTo = ({ media }: Built, width: number) => media.every((query) => matches(query, width))
@@ -72,11 +73,11 @@ const draftProblems = (built: Built[], variable: string) => {
         decl.property === variable && decl.selectors.includes(':root') && appliesTo(decl, width),
     )
   const mobile = onScreen(mobileWidth)
+  const onlyForNarrowScreens = mobile && !appliesTo(mobile, desktopWidth) ? mobile : undefined
 
   return [
     { screen: 'desktop', set: onScreen(desktopWidth) },
-    // A phone left with a value that desktops get too is following the desktop design
-    { screen: 'mobile', set: mobile && !appliesTo(mobile, desktopWidth) ? mobile : undefined },
+    { screen: 'mobile', set: onlyForNarrowScreens },
   ].flatMap(({ screen, set }) => {
     if (!set) {
       return [`${variable} is not set for ${screen}`]
@@ -87,8 +88,6 @@ const draftProblems = (built: Built[], variable: string) => {
   })
 }
 
-// Minifiers rewrite the math (calc(300 * 100vw / 1920) comes out as 15.625vw),
-// so both sides of a comparison go through one first
 const minified = (property: string, value: string) =>
   transform({
     filename: 'value.css',

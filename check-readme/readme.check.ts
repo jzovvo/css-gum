@@ -38,7 +38,6 @@ const stylesheetsIn = (directory: string) =>
 let tarball: string
 
 beforeAll(() => {
-  // Scripts are skipped so that packing does not touch the git config of this checkout
   const packed = run(process.cwd(), 'npm', [
     'pack',
     '--ignore-scripts',
@@ -68,7 +67,6 @@ describe.each(projects)('$name', ({ name, packages, build, output, setUp }) => {
 
   it.each(readmes)('works when set up as $file says', (readme) => {
     const { files, written } = setUp(readReadme(readme))
-    // Tailwind would find the other README's classes in what is left of the last build
     rmSync(join(directory, output), { recursive: true, force: true })
     write(directory, files)
     run(directory, join('node_modules/.bin', build[0]), build.slice(1))

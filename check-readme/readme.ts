@@ -1,14 +1,12 @@
 import { readFileSync } from 'node:fs'
-import postcss from 'postcss'
-import type { Rule } from 'postcss'
+import postcss, { Rule } from 'postcss'
 
 export const readmes = [
   { file: 'README.md', install: 'How do I install it?', usage: 'How do I…?' },
   { file: 'README.zh-TW.md', install: '怎麼裝？', usage: '我想做○○，怎麼寫？' },
 ]
 
-// Not the names src knows: a name that src lost would then count as nothing to convert
-const callPattern = /(?<![-\w])(?!(?:calc|clamp|max|min|var)\()([a-z]+)\(([^()]*)\)/g
+const anyCallButCssBuiltins = /(?<![-\w])(?!(?:calc|clamp|max|min|var)\()([a-z]+)\(([^()]*)\)/g
 
 export interface Written {
   selector: string
@@ -18,7 +16,7 @@ export interface Written {
 }
 
 const callsIn = (text: string, selector: string): Written[] =>
-  [...text.matchAll(callPattern)].map(([call, name, args]) => ({
+  [...text.matchAll(anyCallButCssBuiltins)].map(([call, name, args]) => ({
     selector,
     call,
     name,
@@ -33,7 +31,9 @@ export const callsInClasses = (html: string) =>
 export const callsInCss = (css: string) => {
   const written: Written[] = []
   postcss.parse(css).walkDecls((decl) => {
-    written.push(...callsIn(decl.value, (decl.parent as Rule).selector))
+    if (decl.parent instanceof Rule) {
+      written.push(...callsIn(decl.value, decl.parent.selector))
+    }
   })
   return written
 }

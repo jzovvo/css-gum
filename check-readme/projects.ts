@@ -11,7 +11,6 @@ interface Project {
 
 const vite = { build: ['vite', 'build'], output: 'dist' }
 
-// The README tells readers without @tailwindcss/postcss to delete that line
 const withoutTailwindPostcss = (config: string) =>
   config.replace(/^.*@tailwindcss\/postcss.*\n/m, '')
 
