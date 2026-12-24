@@ -25,13 +25,13 @@ npm run dev
 - 在 `postcss.config.ts` 中設定 css-gum 函數：
 
 ```ts
-import { Gen } from "css-gum";
-import type { Config } from "postcss-load-config";
+import { Gen } from 'css-gum'
+import type { Config } from 'postcss-load-config'
 
 export default {
   plugins: {
-    "@tailwindcss/postcss": {},
-    "postcss-functions": {
+    '@tailwindcss/postcss': {},
+    'postcss-functions': {
       functions: {
         // 將會使用到的函式都加入，讓 postcss-functions 攔截來執行並替換
         // 假設有兩張設計稿，分別是 375px 與 1440px 的大小
@@ -39,7 +39,7 @@ export default {
       },
     },
   },
-} satisfies Config;
+} satisfies Config
 ```
 
 這個配置會產生以下函式：
@@ -90,12 +90,12 @@ export default {
 - 可以使用 `Snippet.writeSnippetsToFiles` 將所有 Snippet 配置寫入到指定的檔案中
 
 ```ts
-import { Gen, Snippet } from "css-gum";
-import { join } from "path";
+import { Gen, Snippet } from 'css-gum'
+import { join } from 'path'
 
-const draftWidthPoints = [375, 1440];
-const mediaQueryPoints = [375, 768, 1440];
-const snippetOutput = [join(import.meta.dirname, ".vscode/css-gum.code-snippets")];
+const draftWidthPoints = [375, 1440]
+const mediaQueryPoints = [375, 768, 1440]
+const snippetOutput = [join(import.meta.dirname, '.vscode/css-gum.code-snippets')]
 
 Snippet.writeSnippetsToFiles(
   {
@@ -104,7 +104,7 @@ Snippet.writeSnippetsToFiles(
     ...Snippet.genVSCodeSnippetPicture({ points: mediaQueryPoints, pointOffset: -1 }),
   },
   snippetOutput,
-);
+)
 ```
 
 ![](../_assets/snippet.gif)
@@ -114,13 +114,16 @@ Snippet.writeSnippetsToFiles(
 目前提供寫入 `tailwindcss` 配置文件的功能，流程跟 Snippet 差不多。
 
 ```js
-import { Config } from "css-gum";
-import { join } from "path";
+import { Config } from 'css-gum'
+import { join } from 'path'
 
-const mediaQueryPoints = [375, 768, 1440];
-const tailwindConfigOutput = [join(import.meta.dirname, "css/tailwind/_config.css")];
+const mediaQueryPoints = [375, 768, 1440]
+const tailwindConfigOutput = [join(import.meta.dirname, 'css/tailwind/_config.css')]
 
-Config.writeConfigToFiles(Config.genTailwindBreakpointConfig({ points: mediaQueryPoints }), tailwindConfigOutput);
+Config.writeConfigToFiles(
+  Config.genTailwindBreakpointConfig({ points: mediaQueryPoints }),
+  tailwindConfigOutput,
+)
 ```
 
 `Config.genTailwindBreakpointConfig` 會生成類似下面這種配置，然後再用 `Config.writeConfigToFiles` 寫入指定的文件路徑中。

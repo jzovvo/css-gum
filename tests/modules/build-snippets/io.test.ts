@@ -1,5 +1,5 @@
-import {describe, it, expect, vi, beforeEach, afterEach} from 'vitest'
-import {writeSnippetsToFiles} from '../../../src/modules/build-snippets/io'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { writeSnippetsToFiles } from '../../../src/modules/build-snippets/io'
 import fs from 'fs'
 import * as console from '../../../src/utils/console'
 
@@ -47,7 +47,7 @@ describe('modules/build-snippets/io', () => {
 
       writeSnippetsToFiles(mockSnippets, ['/test/snippets.json'])
 
-      expect(mockFs.mkdirSync).toHaveBeenCalledWith('/test', {recursive: true})
+      expect(mockFs.mkdirSync).toHaveBeenCalledWith('/test', { recursive: true })
     })
 
     it('should merge with existing snippets', () => {
@@ -63,7 +63,7 @@ describe('modules/build-snippets/io', () => {
 
       writeSnippetsToFiles(mockSnippets, ['/test/snippets.json'])
 
-      const expectedMerged = {...existingSnippets, ...mockSnippets}
+      const expectedMerged = { ...existingSnippets, ...mockSnippets }
       expect(mockFs.writeFileSync).toHaveBeenCalledWith(
         '/test/snippets.json',
         JSON.stringify(expectedMerged, null, 2),
@@ -141,7 +141,9 @@ describe('modules/build-snippets/io', () => {
 
       writeSnippetsToFiles(mockSnippets, ['/test/snippets.json'])
 
-      expect(mockConsole.consoleWarn).toHaveBeenCalledWith('Could not write snippets to /test/snippets.json: Error: Write failed')
+      expect(mockConsole.consoleWarn).toHaveBeenCalledWith(
+        'Could not write snippets to /test/snippets.json: Error: Write failed',
+      )
     })
   })
 })

@@ -1,5 +1,5 @@
-import {describe, it, expect} from 'vitest'
-import {genVSCodeSnippetMediaQuery} from '../../../src/modules/build-snippets/rwd-media-query'
+import { describe, it, expect } from 'vitest'
+import { genVSCodeSnippetMediaQuery } from '../../../src/modules/build-snippets/rwd-media-query'
 
 describe('modules/build-snippets/rwd-media-query', () => {
   describe('genVSCodeSnippetMediaQuery', () => {
@@ -15,19 +15,11 @@ describe('modules/build-snippets/rwd-media-query', () => {
       expect(result).toHaveProperty('cssBracketMaxP1')
 
       expect(result.cssBracketMinP0.prefix).toBe('min-p0')
-      expect(result.cssBracketMinP0.body).toEqual([
-        '@media (width >= 768px) {',
-        '  $1',
-        '}',
-      ])
+      expect(result.cssBracketMinP0.body).toEqual(['@media (width >= 768px) {', '  $1', '}'])
       expect(result.cssBracketMinP0.scope).toBe('css')
 
       expect(result.cssBracketMaxP0.prefix).toBe('max-p0')
-      expect(result.cssBracketMaxP0.body).toEqual([
-        '@media (width < 768px) {',
-        '  $1',
-        '}',
-      ])
+      expect(result.cssBracketMaxP0.body).toEqual(['@media (width < 768px) {', '  $1', '}'])
     })
 
     it('should generate indent syntax media queries', () => {
@@ -40,17 +32,11 @@ describe('modules/build-snippets/rwd-media-query', () => {
       expect(result).toHaveProperty('cssIndentMaxP0')
 
       expect(result.cssIndentMinP0.prefix).toBe('min-p0')
-      expect(result.cssIndentMinP0.body).toEqual([
-        '@media (width >= 768px)',
-        '  $1',
-      ])
+      expect(result.cssIndentMinP0.body).toEqual(['@media (width >= 768px)', '  $1'])
       expect(result.cssIndentMinP0.scope).toBe('sass')
 
       expect(result.cssIndentMaxP0.prefix).toBe('max-p0')
-      expect(result.cssIndentMaxP0.body).toEqual([
-        '@media (width < 768px)',
-        '  $1',
-      ])
+      expect(result.cssIndentMaxP0.body).toEqual(['@media (width < 768px)', '  $1'])
     })
 
     it('should generate both bracket and indent syntax for mixed scope', () => {
@@ -82,19 +68,11 @@ describe('modules/build-snippets/rwd-media-query', () => {
       expect(result).toHaveProperty('cssBracketMaxP2')
 
       expect(result.cssBracketMinP2.prefix).toBe('mobile-up2')
-      expect(result.cssBracketMinP2.body).toEqual([
-        '@media (width >= 767px) {',
-        '  $1',
-        '}',
-      ])
+      expect(result.cssBracketMinP2.body).toEqual(['@media (width >= 767px) {', '  $1', '}'])
       expect(result.cssBracketMinP2.scope).toBe('scss')
 
       expect(result.cssBracketMaxP2.prefix).toBe('mobile-down2')
-      expect(result.cssBracketMaxP2.body).toEqual([
-        '@media (width < 767px) {',
-        '  $1',
-        '}',
-      ])
+      expect(result.cssBracketMaxP2.body).toEqual(['@media (width < 767px) {', '  $1', '}'])
     })
 
     it('should filter invalid points correctly', () => {

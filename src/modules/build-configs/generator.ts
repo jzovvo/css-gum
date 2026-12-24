@@ -1,5 +1,5 @@
-import {normalizePoints} from '../../utils/point-utils'
-import {Order} from '../../utils/types'
+import { normalizePoints } from '../../utils/point-utils'
+import { Order } from '../../utils/types'
 
 export interface PropsGenTailwindBreakpointConfig {
   points: number[]
@@ -24,11 +24,9 @@ export const genTailwindBreakpointConfig = ({
     return ''
   }
 
-  const configLines = normalizedPoints.map((point, index) => `  --${prefix}${index + firstIndex}: ${point}${unit};`)
+  const configLines = normalizedPoints.map(
+    (point, index) => `  --${prefix}${index + firstIndex}: ${point}${unit};`,
+  )
 
-  return [
-    `@${wrapper} {`,
-    ...configLines,
-    '}',
-  ].join('\n')
+  return [`@${wrapper} {`, ...configLines, '}'].join('\n')
 }

@@ -1,5 +1,10 @@
-import {describe, it, expect, vi, beforeEach} from 'vitest'
-import {checkViewportParams, checkPercentParams, checkDesignDraftScalingParams, checkSpaceFlag} from '../../src/utils/validate'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import {
+  checkViewportParams,
+  checkPercentParams,
+  checkDesignDraftScalingParams,
+  checkSpaceFlag,
+} from '../../src/utils/validate'
 
 vi.mock('../../src/utils/console', () => ({
   consoleError: vi.fn(),
@@ -41,7 +46,9 @@ describe('utils/validate', () => {
       const result1 = checkViewportParams('test', null, undefined)
       expect(result1.data).toBeNull()
       expect(result1.error).toContain('test')
-      expect(result1.error).toContain('designDraft expected number, received undefined (type: undefined)')
+      expect(result1.error).toContain(
+        'designDraft expected number, received undefined (type: undefined)',
+      )
       expect(result1.error).not.toContain('pixel expected number, received null')
     })
 
@@ -55,7 +62,9 @@ describe('utils/validate', () => {
       const result = checkViewportParams('test', {}, 'invalid')
       expect(result.data).toBeNull()
       expect(result.error).toContain('test')
-      expect(result.error).toContain('pixel expected number, received [object Object] (type: object)')
+      expect(result.error).toContain(
+        'pixel expected number, received [object Object] (type: object)',
+      )
       expect(result.error).toContain('designDraft expected number, received invalid (type: string)')
     })
   })
@@ -164,7 +173,9 @@ describe('utils/validate', () => {
     it('should handle object inputs that cannot be coerced', () => {
       const result = checkSpaceFlag('test', {})
       expect(result.data).toBeNull()
-      expect(result.error).toContain('space expected 1 | 0, received [object Object] (type: object)')
+      expect(result.error).toContain(
+        'space expected 1 | 0, received [object Object] (type: object)',
+      )
     })
 
     it('should handle boolean inputs by coercing to numbers', () => {
@@ -267,19 +278,23 @@ describe('utils/validate', () => {
     it('lists every invalid param in order and omits the valid ones', () => {
       expect(checkViewportParams('caller', 'a', undefined)).toEqual({
         data: null,
-        error: 'caller\npixel expected number, received a (type: string)\ndesignDraft expected number, received undefined (type: undefined)',
+        error:
+          'caller\npixel expected number, received a (type: string)\ndesignDraft expected number, received undefined (type: undefined)',
       })
       expect(checkPercentParams('caller', NaN, {})).toEqual({
         data: null,
-        error: 'caller\nchild expected number, received NaN (type: number)\nparent expected number, received [object Object] (type: object)',
+        error:
+          'caller\nchild expected number, received NaN (type: number)\nparent expected number, received [object Object] (type: object)',
       })
       expect(checkDesignDraftScalingParams('caller', Symbol('s'), 1440, 'b')).toEqual({
         data: null,
-        error: 'caller\npixel expected number, received Symbol(s) (type: symbol)\npercent expected number, received b (type: string)',
+        error:
+          'caller\npixel expected number, received Symbol(s) (type: symbol)\npercent expected number, received b (type: string)',
       })
       expect(checkDesignDraftScalingParams('caller', 'a', Infinity, [1, 2])).toEqual({
         data: null,
-        error: 'caller\npixel expected number, received a (type: string)\ndesignDraft expected number, received Infinity (type: number)\npercent expected number, received 1,2 (type: object)',
+        error:
+          'caller\npixel expected number, received a (type: string)\ndesignDraft expected number, received Infinity (type: number)\npercent expected number, received 1,2 (type: object)',
       })
     })
   })

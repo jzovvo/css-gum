@@ -1,6 +1,6 @@
-import {describe, it, expect, vi, beforeEach} from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import fs from 'fs'
-import {writeConfigToFiles} from '../../../src/modules/build-configs/io'
+import { writeConfigToFiles } from '../../../src/modules/build-configs/io'
 import * as console from '../../../src/utils/console'
 
 vi.mock('fs')
@@ -26,7 +26,7 @@ describe('modules/build-configs/io', () => {
     it('should handle basic file operations', () => {
       writeConfigToFiles(testConfig, testPaths)
 
-      expect(mockFs.mkdirSync).toHaveBeenCalledWith('/path/to', {recursive: true})
+      expect(mockFs.mkdirSync).toHaveBeenCalledWith('/path/to', { recursive: true })
       expect(mockFs.writeFileSync).toHaveBeenCalledWith('/path/to/config.css', testConfig)
     })
 
@@ -48,7 +48,9 @@ describe('modules/build-configs/io', () => {
 
       expect(mockFs.writeFileSync).toHaveBeenCalledWith('/path/to/config.css.backup', oldConfig)
       expect(mockFs.writeFileSync).toHaveBeenCalledWith('/path/to/config.css', testConfig)
-      expect(console.consoleWarn).toHaveBeenCalledWith('Backup created at: /path/to/config.css.backup')
+      expect(console.consoleWarn).toHaveBeenCalledWith(
+        'Backup created at: /path/to/config.css.backup',
+      )
     })
 
     it('should handle multiple output paths', () => {
@@ -66,7 +68,9 @@ describe('modules/build-configs/io', () => {
       writeConfigToFiles('   \n\t  ', testPaths)
 
       expect(mockFs.writeFileSync).not.toHaveBeenCalled()
-      expect(console.consoleWarn).toHaveBeenCalledWith('Config content is empty, skipping write operation')
+      expect(console.consoleWarn).toHaveBeenCalledWith(
+        'Config content is empty, skipping write operation',
+      )
     })
 
     it('should handle errors gracefully', () => {
@@ -77,7 +81,9 @@ describe('modules/build-configs/io', () => {
 
       writeConfigToFiles(testConfig, testPaths)
 
-      expect(console.consoleWarn).toHaveBeenCalledWith('Could not read existing config file /path/to/config.css: Error: Permission denied')
+      expect(console.consoleWarn).toHaveBeenCalledWith(
+        'Could not read existing config file /path/to/config.css: Error: Permission denied',
+      )
       expect(mockFs.writeFileSync).toHaveBeenCalledWith('/path/to/config.css', testConfig)
     })
 
@@ -91,14 +97,16 @@ describe('modules/build-configs/io', () => {
 
       writeConfigToFiles(testConfig, testPaths)
 
-      expect(console.consoleWarn).toHaveBeenCalledWith('Could not create backup: Error: Backup failed')
+      expect(console.consoleWarn).toHaveBeenCalledWith(
+        'Could not create backup: Error: Backup failed',
+      )
       expect(mockFs.writeFileSync).toHaveBeenCalledWith('/path/to/config.css', testConfig)
     })
 
     it('should handle directory operations', () => {
       const newPath = ['/new/path/config.css']
       writeConfigToFiles(testConfig, newPath)
-      expect(mockFs.mkdirSync).toHaveBeenCalledWith('/new/path', {recursive: true})
+      expect(mockFs.mkdirSync).toHaveBeenCalledWith('/new/path', { recursive: true })
     })
 
     it('should handle write errors', () => {
@@ -108,7 +116,9 @@ describe('modules/build-configs/io', () => {
 
       writeConfigToFiles(testConfig, testPaths)
 
-      expect(console.consoleWarn).toHaveBeenCalledWith('Could not write config to /path/to/config.css: Error: Write failed')
+      expect(console.consoleWarn).toHaveBeenCalledWith(
+        'Could not write config to /path/to/config.css: Error: Write failed',
+      )
     })
 
     it('should not create backup when existing config is empty', () => {
@@ -119,7 +129,9 @@ describe('modules/build-configs/io', () => {
 
       expect(mockFs.writeFileSync).toHaveBeenCalledTimes(1)
       expect(mockFs.writeFileSync).toHaveBeenCalledWith('/path/to/config.css', testConfig)
-      expect(console.consoleWarn).not.toHaveBeenCalledWith(expect.stringContaining('Backup created'))
+      expect(console.consoleWarn).not.toHaveBeenCalledWith(
+        expect.stringContaining('Backup created'),
+      )
     })
 
     it('should trim content before processing', () => {
@@ -129,7 +141,10 @@ describe('modules/build-configs/io', () => {
 
       writeConfigToFiles(paddedConfig, testPaths)
 
-      expect(mockFs.writeFileSync).not.toHaveBeenCalledWith('/path/to/config.css', expect.any(String))
+      expect(mockFs.writeFileSync).not.toHaveBeenCalledWith(
+        '/path/to/config.css',
+        expect.any(String),
+      )
     })
   })
 })

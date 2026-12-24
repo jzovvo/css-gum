@@ -21,6 +21,7 @@ npm run release:check
 
 This command runs:
 
+- ✅ Formatting (`npm run format:check`)
 - ✅ Linting (`npm run lint`)
 - ✅ Type checking (`npm run typecheck`)
 - ✅ Tests (`npm run test:run`)

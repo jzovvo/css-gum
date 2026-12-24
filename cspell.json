@@ -22,22 +22,9 @@
     "haml",
     "dwidth",
     "wextend",
-    "portaly",
+    "portaly"
   ],
-  "ignorePaths": [
-    "node_modules/**",
-    "dist/**",
-    "coverage/**",
-    ".git/**",
-    "**/*.min.js"
-  ],
+  "ignorePaths": ["node_modules/**", "dist/**", "coverage/**", ".git/**", "**/*.min.js"],
   "ignoreWords": [],
-  "dictionaries": [
-    "typescript",
-    "node",
-    "npm",
-    "html",
-    "css",
-    "fonts"
-  ]
+  "dictionaries": ["typescript", "node", "npm", "html", "css", "fonts"]
 }
