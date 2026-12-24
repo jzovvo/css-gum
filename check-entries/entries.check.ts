@@ -1,10 +1,8 @@
 import { createRequire } from 'node:module'
 import type * as cssGum from 'css-gum'
-import type * as cssGumNode from 'css-gum/node'
 import { expect, expectTypeOf, it } from 'vitest'
 import manifest from '../package.json'
-import * as browserSource from '../src/index.browser'
-import * as nodeSource from '../src/index.node'
+import * as source from '../src/index'
 
 const namesAndKinds = (value: object): object =>
   Object.fromEntries(
@@ -14,10 +12,7 @@ const namesAndKinds = (value: object): object =>
     ]),
   )
 
-const entries = [
-  { specifier: 'css-gum', source: browserSource },
-  { specifier: 'css-gum/node', source: nodeSource },
-]
+const entries = [{ specifier: 'css-gum', source }]
 
 it('checks every public entry', () => {
   const checked = entries.map(({ specifier }) => specifier.replace(manifest.name, '.'))
@@ -37,8 +32,6 @@ it.each(entries)(
 )
 
 it('declares the types of its sources', () => {
-  expectTypeOf<typeof cssGum>().toExtend<typeof browserSource>()
-  expectTypeOf<typeof browserSource>().toExtend<typeof cssGum>()
-  expectTypeOf<typeof cssGumNode>().toExtend<typeof nodeSource>()
-  expectTypeOf<typeof nodeSource>().toExtend<typeof cssGumNode>()
+  expectTypeOf<typeof cssGum>().toExtend<typeof source>()
+  expectTypeOf<typeof source>().toExtend<typeof cssGum>()
 })
