@@ -94,7 +94,9 @@ export default config
 }
 ```
 
-**用 Vite（Vue 也算）？** 一樣先安裝，然後在專案根目錄（`vite.config.js` 旁邊）新增 `postcss.config.mjs`，內容就是第 2 步那一份。專案裡沒有 `@tailwindcss/postcss`（沒用 Tailwind，或 Tailwind 是用 `@tailwindcss/vite` 裝的）？把那一行拿掉。Vite 會自己讀這個檔。只有一個例外：`vite.config.js` 已經寫了 `css.postcss` 的話，把裡面的外掛搬到這個檔，再拿掉 `css.postcss`。
+**用 Vite（Vue 也算）？** 一樣先安裝，然後在專案根目錄（`vite.config.js` 旁邊）新增 `postcss.config.mjs`，內容就是第 2 步那一份。專案裡沒有 `@tailwindcss/postcss`（沒用 Tailwind，或 Tailwind 是用 `@tailwindcss/vite` 裝的）？把那一行拿掉。Vite 會自己讀這個檔。
+
+**這個 Vite 專案本來就有 PostCSS 設定？** 那就不要新增檔案，把 css-gum 加進原本那一份。Vite 只讀一份，其他的直接跳過，不會警告。原本那一份可能是 `postcss.config.*`、`.postcssrc*`、`package.json` 的 `postcss`，或 `vite.config.js` 的 `css.postcss`（有寫這個的話，只看它）。`plugins` 是物件的，加上 `'css-gum/postcss': {}`；是陣列的（`css.postcss` 一定是），照那個檔載入其他外掛的方式加：`require('css-gum/postcss')`，或 `import cssGum from 'css-gum/postcss'` 再放 `cssGum()`。
 
 **Vite 開了 Lightning CSS 模式？** 這個模式不看 `postcss.config.mjs`。第 2 步改成在 `vite.config.js` 寫這段：
 

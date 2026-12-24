@@ -94,7 +94,9 @@ export default config
 }
 ```
 
-**On Vite (Vue too)?** Install the same way, then create `postcss.config.mjs` in the project root, next to `vite.config.js`, with the content from step 2. No `@tailwindcss/postcss` in your project (no Tailwind, or Tailwind through `@tailwindcss/vite`)? Delete that line. Vite reads the file by itself. Except when `vite.config.js` already has `css.postcss`: then move those plugins into this file and remove `css.postcss`.
+**On Vite (Vue too)?** Install the same way, then create `postcss.config.mjs` in the project root, next to `vite.config.js`, with the content from step 2. No `@tailwindcss/postcss` in your project (no Tailwind, or Tailwind through `@tailwindcss/vite`)? Delete that line. Vite reads the file by itself.
+
+**Your Vite project already has a PostCSS config?** Do not create a new file; add css-gum to the config you have. Vite reads only one, and skips the others without a warning. Yours may be `postcss.config.*`, `.postcssrc*`, `postcss` in `package.json`, or `css.postcss` in `vite.config.js` (if that is set, nothing else counts). Where `plugins` is an object, add `'css-gum/postcss': {}`. Where it is a list (in `css.postcss` it always is), add it the way the file loads its other plugins: `require('css-gum/postcss')`, or `import cssGum from 'css-gum/postcss'` and then `cssGum()`.
 
 **Vite in Lightning CSS mode?** It does not use `postcss.config.mjs`. Put this in `vite.config.js` instead of step 2:
 
