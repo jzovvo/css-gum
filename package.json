@@ -58,6 +58,7 @@
   "type": "module",
   "exports": {
     ".": "./dist/index.mjs",
+    "./postcss": "./dist/postcss.mjs",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -87,10 +88,19 @@
     "oxlint": "^1.99.0",
     "oxlint-plugin-eslint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
+    "postcss": "^8.5.35",
     "publint": "^0.3.25",
     "tsdown": "^0.23.12",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "postcss": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "postcss": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22.18.0"
