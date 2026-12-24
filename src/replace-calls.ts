@@ -43,11 +43,7 @@ const splitArguments = (tokens: string[]) => {
   return args
 }
 
-export const replaceCalls = (
-  value: string,
-  property: string,
-  find: (name: string) => CssCall | undefined,
-) => {
+export const replaceCalls = (value: string, find: (name: string) => CssCall | undefined) => {
   const tokens: string[] = value.match(tokenPattern) ?? []
   let result = ''
 
@@ -60,7 +56,7 @@ export const replaceCalls = (
     }
 
     const source = tokens.slice(index, close + 1).join('')
-    const css = call(source, splitArguments(tokens.slice(index + 2, close)), property)
+    const css = call(source, splitArguments(tokens.slice(index + 2, close)))
     result += css ?? source
     if (css !== undefined && /[^\s,)]/.test(tokens[close + 1] ?? '')) {
       result += ' '
