@@ -16,9 +16,8 @@ afterEach(() => {
   warn.mockClear()
 })
 
-const run = (css: string, options?: GumOptions) =>
-  postcss([cssGum(options)]).process(css, { from: undefined })
-const convert = async (css: string, options?: GumOptions) => (await run(css, options)).css
+const convert = async (css: string, options?: GumOptions) =>
+  (await postcss([cssGum(options)]).process(css, { from: undefined })).css
 
 it.each([
   ['a plain declaration', '.a { width: vw(300) }', `.a { width: ${vw(300)} }`],
