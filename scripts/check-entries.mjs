@@ -1,19 +1,17 @@
-// 打包後的入口：照使用者裝到的檔案載入一次，匯出要和來源、型別宣告一致
 import { execSync, spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { pathToFileURL } from 'node:url'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
+const root = join(import.meta.dirname, '..')
 const { name, exports } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const sources = {
   '.': 'src/index.browser.ts',
   './node': 'src/index.node.ts',
 }
 
-// 匯出的名字和種類，寫法要和下面的 Paths 型別一致
 function pathsOf(value, prefix = '') {
   return Object.entries(value).flatMap(([key, child]) => {
     const path = prefix + key
@@ -42,7 +40,6 @@ type Paths<T, P extends string = ''> = {
 type None<Problem, Names> = [Names] extends [never] ? true : [Problem, Names]
 `
 
-// 兩邊的匯出不同就會是型別錯誤，訊息裡有是哪個入口、差在哪幾個
 function assertSame({ specifier, loader, paths }, against, moduleName, index) {
   const loaded = paths.map((path) => JSON.stringify(path)).join(' | ') || 'never'
   const expected = `Paths<typeof ${moduleName}>`
@@ -68,8 +65,7 @@ function typeCheck(dir, config, files) {
   return status === 0
 }
 
-// 只放 npm 會發佈的檔案，漏發的檔案在這裡一樣載不到
-function install(dir) {
+function installPublishedFiles(dir) {
   const [{ files }] = JSON.parse(
     execSync('npm pack --dry-run --json --ignore-scripts', { cwd: root, encoding: 'utf8' }),
   )
@@ -122,7 +118,6 @@ function matchesSources(dir, loaded) {
   return typeCheck(dir, config, { 'source.ts': typeHelpers + code.join('') })
 }
 
-// ESM 和 CJS 的檔案解析到的型別可能不同，各用對應的載入方式比
 function matchesDeclarations(dir, loaded) {
   const fileFor = (loader, extension, importLine) => {
     const code = loaded
@@ -157,7 +152,7 @@ try {
     console.error(`✘ ${message}`)
     failed = true
   }
-  install(dir)
+  installPublishedFiles(dir)
   const loaded = await loadEntries(dir, fail)
   if (!matchesSources(dir, loaded)) {
     fail('type check of loaded exports against the sources failed, see errors above')
