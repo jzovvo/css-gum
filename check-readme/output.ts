@@ -63,28 +63,27 @@ const matches = (query: string, width: number) => {
   return not ? !result : result
 }
 
+const appliesTo = ({ media }: Built, width: number) => media.every((query) => matches(query, width))
+
 const draftProblems = (built: Built[], variable: string) => {
   const onScreen = (width: number) =>
     built.findLast(
-      ({ property, selectors, media }) =>
-        property === variable &&
-        selectors.includes(':root') &&
-        media.every((query) => matches(query, width)),
+      (decl) =>
+        decl.property === variable && decl.selectors.includes(':root') && appliesTo(decl, width),
     )
-  const desktop = onScreen(desktopWidth)
   const mobile = onScreen(mobileWidth)
 
   return [
-    ['desktop', desktop],
-    ['mobile', mobile === desktop ? undefined : mobile],
-  ].flatMap(([screen, set]) => {
-    const value = (set as Built | undefined)?.value
-    if (value === undefined) {
-      return [`${variable} is not set for ${screen as string}`]
+    { screen: 'desktop', set: onScreen(desktopWidth) },
+    // A phone left with a value that desktops get too is following the desktop design
+    { screen: 'mobile', set: mobile && !appliesTo(mobile, desktopWidth) ? mobile : undefined },
+  ].flatMap(({ screen, set }) => {
+    if (!set) {
+      return [`${variable} is not set for ${screen}`]
     }
-    return Number(value) > 0
+    return Number(set.value) > 0
       ? []
-      : [`${variable} for ${screen as string} is "${value}", not a number without a unit`]
+      : [`${variable} for ${screen} is "${set.value}", not a number without a unit`]
   })
 }
 

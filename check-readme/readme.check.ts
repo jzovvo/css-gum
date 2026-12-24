@@ -52,7 +52,7 @@ afterAll(() => {
   rmSync(temp, { recursive: true, force: true })
 })
 
-describe.each(projects)('$name', ({ name, packages, build, output, write: project }) => {
+describe.each(projects)('$name', ({ name, packages, build, output, setUp }) => {
   const directory = join(temp, name.replace(/\W+/g, '-'))
 
   beforeAll(() => {
@@ -67,10 +67,9 @@ describe.each(projects)('$name', ({ name, packages, build, output, write: projec
   })
 
   it.each(readmes)('works when set up as $file says', (readme) => {
-    const { files, written } = project(readReadme(readme))
-    for (const path of [...Object.keys(files), 'postcss.config.mjs', 'vite.config.js', output]) {
-      rmSync(join(directory, path), { recursive: true, force: true })
-    }
+    const { files, written } = setUp(readReadme(readme))
+    // Tailwind would find the other README's classes in what is left of the last build
+    rmSync(join(directory, output), { recursive: true, force: true })
     write(directory, files)
     run(directory, join('node_modules/.bin', build[0]), build.slice(1))
 

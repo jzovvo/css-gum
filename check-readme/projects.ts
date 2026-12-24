@@ -6,7 +6,7 @@ interface Project {
   packages: string[]
   build: string[]
   output: string
-  write: (readme: Readme) => { files: Record<string, string>; written: Written[] }
+  setUp: (readme: Readme) => { files: Record<string, string>; written: Written[] }
 }
 
 const vite = { build: ['vite', 'build'], output: 'dist' }
@@ -26,8 +26,8 @@ export const projects: Project[] = [
     name: 'Next.js + Tailwind',
     packages: ['next', 'react', 'react-dom', 'tailwindcss', '@tailwindcss/postcss'],
     build: ['next', 'build'],
-    output: '.next/static',
-    write: (readme) => {
+    output: '.next',
+    setUp: (readme) => {
       const html = readme.htmlExamples()
       return {
         files: {
@@ -51,7 +51,7 @@ export default function Layout({ children }) {
     ...vite,
     name: 'Vite + @tailwindcss/vite',
     packages: ['vite', 'tailwindcss', '@tailwindcss/vite'],
-    write: (readme) => {
+    setUp: (readme) => {
       const html = readme.htmlExamples()
       return {
         files: {
@@ -70,7 +70,7 @@ export default { plugins: [tailwindcss()] }
     ...vite,
     name: 'Vite + Vue',
     packages: ['vite', 'vue', '@vitejs/plugin-vue'],
-    write: (readme) => {
+    setUp: (readme) => {
       const css = readme.cssExample()
       return {
         files: {
@@ -101,7 +101,7 @@ createApp(App).mount('#app')
     ...vite,
     name: 'Vite + Lightning CSS',
     packages: ['vite'],
-    write: (readme) => {
+    setUp: (readme) => {
       const css = readme.cssExample()
       return {
         files: {
