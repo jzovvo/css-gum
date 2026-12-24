@@ -94,7 +94,22 @@ export default config
 }
 ```
 
-沒用 Next.js？照抄範例：[Vue](./examples/vue)、[Lightning CSS](./examples/lightningcss)（還有完整的 [Next.js](./examples/nextjs)）。
+**用 Vite（Vue 也算）？** 一樣先安裝，然後在專案根目錄（`vite.config.js` 旁邊）新增 `postcss.config.mjs`，內容就是第 2 步那一份。專案裡沒有 `@tailwindcss/postcss`（沒用 Tailwind，或 Tailwind 是用 `@tailwindcss/vite` 裝的）？把那一行拿掉。Vite 會自己讀這個檔。只有一個例外：`vite.config.js` 已經寫了 `css.postcss` 的話，把裡面的外掛搬到這個檔，再拿掉 `css.postcss`。
+
+**Vite 開了 Lightning CSS 模式？** 這個模式不看 `postcss.config.mjs`。第 2 步改成在 `vite.config.js` 寫這段：
+
+```js
+import cssGum from 'css-gum/lightningcss'
+
+export default {
+  css: {
+    transformer: 'lightningcss',
+    lightningcss: { visitor: cssGum() },
+  },
+}
+```
+
+有用 Tailwind 的，第 3 步兩種都一樣。沒用的，稿寬[這樣設](#我想做怎麼寫)。
 
 ## 我想做○○，怎麼寫？
 
@@ -260,7 +275,7 @@ vw(300, 1440) // 'calc(300 * 100vw / 1440)'
 
 怕和別的東西撞名，可以在外掛裡改。下面這樣設，CSS 裡的 `vw` 改寫成 `gw(300)`。
 
-PostCSS（Next.js 的 `postcss.config.mjs`；Vue 範例是把 `{ names: { vw: 'gw' } }` 傳給 `vite.config.js` 裡的 `cssGum()`）：
+PostCSS（`postcss.config.mjs`）：
 
 ```js
 const config = {
