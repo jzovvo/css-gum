@@ -1,6 +1,6 @@
 # 📦 Release Guide
 
-This guide outlines the release process for css-gum, including automated workflows, manual steps, and best practices.
+Pushing a version tag starts `release.yml`. It runs `npm run release:check`, sends the package to npm's staging area with `npm stage publish`, and creates a **draft** GitHub Release. Nothing is public until you approve it on npm. The workflow signs in with npm Trusted Publishing, so it needs no npm token.
 
 ## 🚀 Quick Release Commands
 
@@ -10,96 +10,101 @@ This guide outlines the release process for css-gum, including automated workflo
 | **Minor**    | `npm run release:minor` | New features, backward compatible |
 | **Major**    | `npm run release:major` | Breaking changes                  |
 
-## 📋 Pre-Release Checklist
-
-Before releasing, ensure all checks pass:
-
-```bash
-# Run all quality checks
-npm run release:check
-```
-
-This command runs:
-
-- ✅ Formatting (`npm run format:check`)
-- ✅ Linting (`npm run lint`)
-- ✅ Type checking (`npm run typecheck`)
-- ✅ Tests (`npm run test:run`)
-- ✅ Build (`npm run build`)
-
 ## 🔄 Release Process
 
-### 1. Prepare for Release
+Before you start: your npm account has two-factor authentication (2FA) enabled, and you are on an up-to-date `master` with everything committed.
 
-1. **Update dependencies** (if needed):
+### 1. Set up the Trusted Publisher (first release with this flow only)
 
-   ```bash
-   npm audit
-   npm outdated
-   ```
+Do this on npmjs.com **right before step 2, not earlier**: the configuration expires if no publish succeeds within 2 days.
 
-2. **Run quality checks**:
+Go to the `css-gum` package → Settings → Trusted publishing, choose **GitHub Actions**, and fill in:
 
-   ```bash
-   npm run release:check
-   ```
+| Field                | Value                                                                           |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Organization or user | `jzovvo`                                                                        |
+| Repository           | `css-gum`                                                                       |
+| Workflow filename    | `release.yml`                                                                   |
+| Environment name     | leave empty                                                                     |
+| Allowed actions      | staged publishing only: leave `npm publish` and `npm dist-tag` **not** selected |
 
-3. **Commit all changes**:
-   ```bash
-   git add .
-   git commit -m "chore: prepare for release"
-   ```
+npm does not check these values when you save them. A mistake only shows up in step 3. npm's documentation does not say whether staging alone counts as a successful publish, so finish step 4 within the 2 days too.
 
-### 2. Create Release
+If the 2 days run out, delete the expired configuration and create it again.
 
-Choose the appropriate version bump:
+### 2. Push the version tag
+
+Run one of the commands above, whenever you want to release. It runs `npm run release:check`, bumps the version, commits, tags `vX.Y.Z`, and pushes `master` together with **all** your local tags.
+
+✅ A `Release` run for `vX.Y.Z` appears under [GitHub Actions](https://github.com/jzovvo/css-gum/actions).
+
+### 3. Wait for the workflow
+
+✅ All of these are true:
+
+- The run is green.
+- The **Staged Packages** tab in your npmjs.com account settings lists `css-gum` `X.Y.Z`.
+- The [releases page](https://github.com/jzovvo/css-gum/releases) has a draft named `Release vX.Y.Z`.
+
+`npm view css-gum version` still prints the previous version.
+
+### 4. Approve on npm
+
+Decide whether this version should be public. If not, see [Not Publishing a Staged Version](#-not-publishing-a-staged-version).
+
+On npmjs.com, open **Staged Packages**, review the version and its files, click **Approve**, and complete 2FA.
+
+Or in a terminal (npm 11.15.0 or later, after `npm login`):
 
 ```bash
-# For bug fixes (0.0.6 → 0.0.7)
-npm run release:patch
-
-# For new features (0.0.6 → 0.1.0)
-npm run release:minor
-
-# For breaking changes (0.0.6 → 1.0.0)
-npm run release:major
+npm stage list css-gum          # shows the stage id
+npm stage download <stage-id>   # optional: inspect the tarball
+npm stage approve <stage-id>    # asks for 2FA
 ```
 
-### 3. Automated Release Pipeline
+✅ `npm view css-gum version` prints `X.Y.Z`.
 
-Once you push the version tag, GitHub Actions automatically:
+### 5. Publish the GitHub Release
 
-1. **Runs CI Pipeline** (`test.yml`):
-   - Tests on Node.js 18.x and 20.x
-   - Linting and type checking
-   - Build verification
-   - Coverage reports
+Only after step 4 succeeded, so that the release never announces a version people cannot install. On the [releases page](https://github.com/jzovvo/css-gum/releases), edit the draft, check the notes, and click **Publish release**.
 
-2. **Triggers Release** (`release.yml`):
-   - Runs full test suite again
-   - Publishes to npm registry
-   - Creates GitHub release with changelog
+✅ The release is no longer marked `Draft`.
 
-## 🛠️ Manual Release Steps
+### 6. Delete the old token (after the first successful release only)
 
-If you need to release manually:
+In the GitHub repository, go to Settings → Secrets and variables → Actions and delete `NPM_TOKEN`.
 
-1. **Version bump**:
+✅ `NPM_TOKEN` is no longer listed.
 
-   ```bash
-   npm version [patch|minor|major]
-   ```
+## 🛑 Not Publishing a Staged Version
 
-2. **Push with tags**:
+1. Reject it on npm: **Staged Packages** → **Reject**, or `npm stage reject <stage-id>`. Both ask for 2FA.
+2. Delete the draft on the [releases page](https://github.com/jzovvo/css-gum/releases).
+3. Delete the tag, both on GitHub and locally. A tag left locally would be pushed again by the next release command.
 
    ```bash
-   git push origin master --tags
+   git push origin --delete vX.Y.Z
+   git tag -d vX.Y.Z
    ```
 
-3. **Publish to npm** (if automated publishing fails):
-   ```bash
-   npm publish
-   ```
+✅ The version is gone from **Staged Packages**, and the draft and the tag are gone from GitHub.
+
+**Releasing again:** `package.json` on `master` still says `X.Y.Z`, so the release commands move on to the next number. After a rejected `2.0.0`, `release:major` would give `3.0.0`; use `release:patch` to get `2.0.1`.
+
+Whether npm accepts `X.Y.Z` a second time is not clearly documented. The [`npm stage` reference](https://docs.npmjs.com/cli/v11/commands/npm-stage) mentions rejecting and staging the same version again to change its tag, but this has not been tried here. To try it, commit your fix and tag by hand:
+
+```bash
+git tag vX.Y.Z
+git push origin master vX.Y.Z
+```
+
+## 🔧 When the Workflow Fails
+
+Nothing becomes public. Open the failed step in the run's log.
+
+- **Checks or build failed:** nothing was sent to npm. Fix and commit on `master`, delete the tag as in item 3 above, then tag the same number again with the two commands just above.
+- **`Stage on npm` cannot authenticate (`ENEEDAUTH`):** compare the Trusted Publisher fields with step 1 (they are case-sensitive; to change them, delete the configuration and create a new one), or recreate it if it expired. Then choose **Re-run failed jobs**.
+- **`Draft GitHub Release` failed:** the version is already staged, so do not re-run the job. Create the draft yourself on the [releases page](https://github.com/jzovvo/css-gum/releases) (**Draft a new release** → choose the tag → **Save draft**), then continue with step 4.
 
 ## 📝 Version Guidelines
 
@@ -124,44 +129,13 @@ If you need to release manually:
 - Major architectural changes
 - Minimum Node.js version changes
 
-## 🔍 Release Verification
+## 🚨 When a Published Release Has a Problem
 
-After release, verify:
+Deprecate the bad version, then release a fix:
 
-1. **npm package**:
-
-   ```bash
-   npm view css-gum
-   npm info css-gum@latest
-   ```
-
-2. **GitHub release**:
-   - Check [releases page](https://github.com/jzovvo/css-gum/releases)
-   - Verify release notes and assets
-
-3. **Installation test**:
-   ```bash
-   npm install css-gum@latest
-   ```
-
-## 🚨 Rollback Process
-
-If a release has issues:
-
-1. **npm deprecate** (for npm):
-
-   ```bash
-   npm deprecate css-gum@X.Y.Z "Issue found, use X.Y.Z-1 instead"
-   ```
-
-2. **Delete GitHub release** (if needed):
-   - Go to GitHub releases page
-   - Delete the problematic release
-   - Delete the git tag locally and remotely:
-     ```bash
-     git tag -d vX.Y.Z
-     git push origin --delete vX.Y.Z
-     ```
+```bash
+npm deprecate css-gum@X.Y.Z "Issue found, use A.B.C instead"
+```
 
 ## 📊 Release Monitoring
 
@@ -171,44 +145,8 @@ Monitor releases through:
 - **GitHub insights**: Repository → Insights → Traffic
 - **Issues/feedback**: Monitor GitHub issues after releases
 
-## 🔧 Troubleshooting
-
-### Common Issues
-
-**CI fails on release:**
-
-- Check GitHub Actions logs
-- Ensure all tests pass locally
-- Verify npm token is valid
-
-**npm publish fails:**
-
-- Check npm authentication: `npm whoami`
-- Verify package version is unique
-- Check npm registry status
-
-**GitHub release not created:**
-
-- Verify `softprops/action-gh-release` action permissions
-- Check repository settings → Actions permissions
-- Ensure GITHUB_TOKEN has write access
-
-### Emergency Fixes
-
-For critical bugs requiring immediate release:
-
-1. Create hotfix branch from master
-2. Make minimal fix
-3. Run `npm run release:check`
-4. Create patch release
-5. Merge back to master
-
 ## 📚 Related Documentation
 
-- [npm version documentation](https://docs.npmjs.com/cli/v9/commands/npm-version)
+- [npm staged publishing](https://docs.npmjs.com/staged-publishing)
+- [npm trusted publishing](https://docs.npmjs.com/trusted-publishers)
 - [Semantic Versioning](https://semver.org/)
-- [GitHub Actions workflow runs](https://github.com/jzovvo/css-gum/actions)
-
----
-
-💡 **Tip**: Always test the release process in a fork or test environment before applying to the main repository.
