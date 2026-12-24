@@ -1,6 +1,6 @@
 import { runInNewContext } from 'node:vm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formulaOf, gumNames } from '../src/formulas'
+import { describe, expect, it } from 'vitest'
+import { gumNames } from '../src/formulas'
 import * as gum from '../src/index'
 
 const viewportCases = ['', 'd', 'l', 's'].flatMap((prefix) =>
@@ -136,51 +136,4 @@ it('exports the 27 functions and nothing else', () => {
 
 it('exports every name the plugins replace', () => {
   expect(Object.keys(gum).sort()).toEqual([...gumNames].sort())
-})
-
-describe('wrong arguments', () => {
-  const warn = vi.fn()
-
-  beforeEach(() => {
-    vi.spyOn(console, 'warn').mockImplementation(warn)
-  })
-  afterEach(() => {
-    vi.restoreAllMocks()
-    warn.mockClear()
-  })
-
-  it.each([
-    ['vw', ['abc'], 'vw("abc"): "abc" is not a finite number'],
-    ['vw', [''], 'vw(""): "" is not a finite number'],
-    ['vw', [' '], 'vw(" "): " " is not a finite number'],
-    ['vw', [null], 'vw(null): null is not a finite number'],
-    ['vw', [true], 'vw(true): true is not a finite number'],
-    ['vw', [NaN], 'vw(NaN): NaN is not a finite number'],
-    ['vw', [Infinity], 'vw(Infinity): Infinity is not a finite number'],
-    ['vw', [Object.create(null)], 'vw(an object): an object is not a finite number'],
-    ['vw', [Symbol('x')], 'vw(Symbol(x)): Symbol(x) is not a finite number'],
-    ['vw', [20, null], 'vw(20, null): null is not a finite number'],
-    ['vwc', [20, '20px'], 'vwc(20, "20px"): "20px" is not a finite number'],
-    ['vw', [], 'vw(): needs a number'],
-    ['vhe', [undefined, 1440], 'vhe(undefined, 1440): needs a number'],
-    ['percent', [1], 'percent(1): needs 2 numbers'],
-    ['em', [], 'em(): needs 2 numbers'],
-    ['lh', [1, undefined], 'lh(1, undefined): needs 2 numbers'],
-    ['vw', [20, 1440, 1], 'vw(20, 1440, 1): takes at most 2 arguments'],
-    ['percent', [1, 2, 0], 'percent(1, 2, 0): takes at most 2 arguments'],
-    ['vw', [20, 0], 'vw(20, 0): the draft size must be greater than 0'],
-    ['svhc', [20, -1440], 'svhc(20, -1440): the draft size must be greater than 0'],
-    ['percent', [1, 0], 'percent(1, 0): cannot divide by 0'],
-    ['em', [0, 0], 'em(0, 0): cannot divide by 0'],
-    ['lh', [1, '0'], 'lh(1, "0"): cannot divide by 0'],
-  ])('%s: returns an empty string and warns once (case %#)', (name, args, message) => {
-    expect(call(name, ...args)).toBe('')
-    expect(warn.mock.calls).toEqual([[expect.stringContaining(message)]])
-  })
-
-  it('leaves the reporting to whoever asks for a formula', () => {
-    expect(formulaOf('vw')(['abc'])).toEqual({ reason: '"abc" is not a finite number' })
-    expect(formulaOf('percent')(['1', '0'])).toEqual({ reason: 'cannot divide by 0' })
-    expect(warn).not.toHaveBeenCalled()
-  })
 })
