@@ -1,0 +1,7 @@
+{
+  "workspaces": {
+    "examples/*": {
+      "vite": { "config": [], "entry": ["vite.config.{js,mjs,ts,cjs,mts,cts}"] }
+    }
+  }
+}
