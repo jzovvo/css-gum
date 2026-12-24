@@ -1,4 +1,4 @@
-import { callsInClasses, callsInCss } from './readme'
+import { valuesInClasses, valuesInCss } from './readme'
 import type { Readme, Written } from './readme'
 
 interface Project {
@@ -42,7 +42,7 @@ export default function Layout({ children }) {
 }
 `,
         },
-        written: callsInClasses(html),
+        written: valuesInClasses(html),
       }
     },
   },
@@ -61,7 +61,7 @@ export default { plugins: [tailwindcss()] }
           'style.css': readme.tailwindCss(),
           'index.html': htmlPage(html),
         },
-        written: callsInClasses(html),
+        written: valuesInClasses(html),
       }
     },
   },
@@ -92,7 +92,7 @@ createApp(App).mount('#app')
 <script type="module" src="/main.js"></script>
 `,
         },
-        written: callsInCss(css),
+        written: valuesInCss(css),
       }
     },
   },
@@ -108,7 +108,7 @@ createApp(App).mount('#app')
           'style.css': `${readme.plainCss()}${css}`,
           'index.html': htmlPage(elementFor(css)),
         },
-        written: callsInCss(css),
+        written: valuesInCss(css),
       }
     },
   },

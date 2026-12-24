@@ -1,38 +1,49 @@
 import { readFileSync } from 'node:fs'
 import postcss, { Rule } from 'postcss'
+import type { Container, Declaration, Document } from 'postcss'
 
 export const readmes = [
   { file: 'README.md', install: 'How do I install it?', usage: 'How do I…?' },
   { file: 'README.zh-TW.md', install: '怎麼裝？', usage: '我想做○○，怎麼寫？' },
 ]
 
-const anyCallButCssBuiltins = /(?<![-\w])(?!(?:calc|clamp|max|min|var)\()([a-z]+)\(([^()]*)\)/g
-
 export interface Written {
   selector: string
-  call: string
-  name: string
-  args: string[]
+  value: string
+  source: string
 }
 
-const callsIn = (text: string, selector: string): Written[] =>
-  [...text.matchAll(anyCallButCssBuiltins)].map(([call, name, args]) => ({
-    selector,
-    call,
-    name,
-    args: args.split(','),
-  }))
-
-export const callsInClasses = (html: string) =>
-  [...html.matchAll(/class="([^"]*)"/g)].flatMap(([, classes]) =>
-    classes.split(/\s+/).flatMap((name) => callsIn(name, `.${name}`)),
+export const valuesInClasses = (html: string): Written[] =>
+  [...html.matchAll(/class=(["'])([\s\S]*?)\1/g)].flatMap(([source, , classes]) =>
+    classes.split(/\s+/).map((name) => ({
+      selector: `.${name}`,
+      value: name.replace(/(?<!\\)_/g, ' '),
+      source,
+    })),
   )
 
-export const callsInCss = (css: string) => {
+export const selectorsOf = (decl: Declaration) => {
+  for (let node: Container | Document | undefined = decl.parent; node; node = node.parent) {
+    if (node instanceof Rule) {
+      return node.selectors
+    }
+  }
+  return []
+}
+
+const parse = (css: string) => {
+  try {
+    return postcss.parse(css)
+  } catch (cause) {
+    throw new Error(`cannot parse this CSS in the README:\n${css}`, { cause })
+  }
+}
+
+export const valuesInCss = (css: string) => {
   const written: Written[] = []
-  postcss.parse(css).walkDecls((decl) => {
-    if (decl.parent instanceof Rule) {
-      written.push(...callsIn(decl.value, decl.parent.selector))
+  parse(css).walkDecls((decl) => {
+    for (const selector of selectorsOf(decl)) {
+      written.push({ selector, value: decl.value, source: `"${decl.prop}: ${decl.value}"` })
     }
   })
   return written
