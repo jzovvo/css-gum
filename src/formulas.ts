@@ -1,7 +1,21 @@
 type Mode = '' | 'c' | 'e'
-export type ViewportName = `${'' | 'd' | 'l' | 's'}v${'w' | 'h'}${Mode}`
+type Prefix = '' | 'd' | 'l' | 's'
+type Axis = 'w' | 'h'
+export type ViewportName = `${Prefix}v${Axis}${Mode}`
 export type RatioName = 'percent' | 'em' | 'lh'
 export type GumName = ViewportName | RatioName
+
+const prefixes: Prefix[] = ['', 'd', 'l', 's']
+const axes: Axis[] = ['w', 'h']
+const modes: Mode[] = ['', 'c', 'e']
+const ratioNames: RatioName[] = ['percent', 'em', 'lh']
+
+export const gumNames: readonly GumName[] = [
+  ...prefixes.flatMap((prefix) =>
+    axes.flatMap((axis) => modes.map((mode): ViewportName => `${prefix}v${axis}${mode}`)),
+  ),
+  ...ratioNames,
+]
 
 export type Conversion = { css: string } | { reason: string }
 export type Formula = (args: readonly unknown[]) => Conversion

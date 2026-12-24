@@ -1,8 +1,10 @@
 import { createRequire } from 'node:module'
 import type * as cssGum from 'css-gum'
+import type * as cssGumPostcss from 'css-gum/postcss'
 import { expect, expectTypeOf, it } from 'vitest'
 import manifest from '../package.json'
 import * as source from '../src/index'
+import * as postcssSource from '../src/postcss'
 
 const namesAndKinds = (value: object): object =>
   Object.fromEntries(
@@ -12,16 +14,21 @@ const namesAndKinds = (value: object): object =>
     ]),
   )
 
-const entries = [{ specifier: 'css-gum', source }]
+const entries = [
+  { specifier: 'css-gum', source, required: source },
+  // Next.js loads a PostCSS plugin with require() and calls what it gets
+  { specifier: 'css-gum/postcss', source: postcssSource, required: postcssSource.default },
+]
 
 it('checks every public entry', () => {
   const checked = entries.map(({ specifier }) => specifier.replace(manifest.name, '.'))
   expect(new Set(Object.keys(manifest.exports))).toEqual(new Set([...checked, './package.json']))
 })
 
-it.each(entries)('$specifier require() loads what its source exports', ({ specifier, source }) => {
+it.each(entries)('$specifier require() loads what it should', ({ specifier, required }) => {
   const loaded = createRequire(import.meta.url)(specifier)
-  expect(namesAndKinds(loaded)).toEqual(namesAndKinds(source))
+  expect(typeof loaded).toBe(typeof required)
+  expect(namesAndKinds(loaded)).toEqual(namesAndKinds(required))
 })
 
 it.each(entries)(
@@ -34,4 +41,6 @@ it.each(entries)(
 it('declares the types of its sources', () => {
   expectTypeOf<typeof cssGum>().toExtend<typeof source>()
   expectTypeOf<typeof source>().toExtend<typeof cssGum>()
+  expectTypeOf<typeof cssGumPostcss>().toExtend<typeof postcssSource>()
+  expectTypeOf<typeof postcssSource>().toExtend<typeof cssGumPostcss>()
 })
