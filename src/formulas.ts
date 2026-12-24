@@ -1,22 +1,3 @@
-type Mode = '' | 'c' | 'e'
-type Prefix = '' | 'd' | 'l' | 's'
-type Axis = 'w' | 'h'
-export type ViewportName = `${Prefix}v${Axis}${Mode}`
-export type RatioName = 'percent' | 'em' | 'lh'
-export type GumName = ViewportName | RatioName
-
-const prefixes: Prefix[] = ['', 'd', 'l', 's']
-const axes: Axis[] = ['w', 'h']
-const modes: Mode[] = ['', 'c', 'e']
-const ratioNames: RatioName[] = ['percent', 'em', 'lh']
-
-export const gumNames: readonly GumName[] = [
-  ...prefixes.flatMap((prefix) =>
-    axes.flatMap((axis) => modes.map((mode): ViewportName => `${prefix}v${axis}${mode}`)),
-  ),
-  ...ratioNames,
-]
-
 type Conversion = { css: string } | { reason: string }
 export type Formula = (args: readonly unknown[]) => Conversion
 
@@ -50,48 +31,78 @@ const fromNumbers =
     return convert(first, second)
   }
 
-const viewportFormula = (unit: string, mode: Mode) => {
-  const axis = unit.endsWith('h') ? '-h' : ''
+interface ViewportTerms {
+  value: number
+  unit: string
+  size: number | string
+  stop: string
+  axis: string
+}
+type ViewportCss = (terms: ViewportTerms) => string
 
-  return fromNumbers(1, (value, draft) => {
+const cappedTerm = ({ value, unit, size, stop }: ViewportTerms) =>
+  `${value} * min(100${unit}, ${stop}) / ${size}`
+
+const scaled: ViewportCss = ({ value, unit, size }) => `calc(${value} * 100${unit} / ${size})`
+const capped: ViewportCss = (terms) => `calc(${cappedTerm(terms)})`
+const offsetAndCapped: ViewportCss = (terms) => {
+  const { unit, stop, axis } = terms
+  const offset = `max(0px, 100${unit} - ${stop}) * var(--gum-align${axis}, 0.5)`
+  return `calc(${offset} + ${cappedTerm(terms)})`
+}
+
+const prefixes = ['', 'd', 'l', 's'] as const
+const axes = [
+  ['w', ''],
+  ['h', '-h'],
+] as const
+const modes = [
+  ['', scaled],
+  ['c', capped],
+  ['e', offsetAndCapped],
+] as const
+const ratios = [
+  ['percent', ' * 100%'],
+  ['em', ' * 1em'],
+  ['lh', ''],
+] as const
+
+export type ViewportName =
+  `${(typeof prefixes)[number]}v${(typeof axes)[number][0]}${(typeof modes)[number][0]}`
+export type RatioName = (typeof ratios)[number][0]
+export type GumName = ViewportName | RatioName
+
+const viewportFormula = (unit: string, axis: string, toCss: ViewportCss) =>
+  fromNumbers(1, (value, draft) => {
     if (draft !== undefined && draft <= 0) {
       return { reason: 'the draft size must be greater than 0' }
     }
 
     const size = draft ?? `var(--gum-draft${axis})`
-    if (mode === '') {
-      return { css: `calc(${value} * 100${unit} / ${size})` }
-    }
-
     const stop = `${draft ?? `var(--gum-max${axis}, ${size})`} * 1px`
-    const capped = `${value} * min(100${unit}, ${stop}) / ${size}`
-    if (mode === 'c') {
-      return { css: `calc(${capped})` }
-    }
-
-    const offset = `max(0px, 100${unit} - ${stop}) * var(--gum-align${axis}, 0.5)`
-    return { css: `calc(${offset} + ${capped})` }
+    return { css: toCss({ value, unit, size, stop, axis }) }
   })
-}
 
-const ratioFormula = (scale: '' | ' * 100%' | ' * 1em') =>
+const ratioFormula = (scale: string) =>
   fromNumbers(2, (dividend, divisor) =>
     divisor === 0
       ? { reason: 'cannot divide by 0' }
       : { css: `calc(${dividend} / ${divisor}${scale})` },
   )
 
-export const formulaOf = (name: GumName): Formula => {
-  if (name === 'percent') {
-    return ratioFormula(' * 100%')
-  }
-  if (name === 'em') {
-    return ratioFormula(' * 1em')
-  }
-  if (name === 'lh') {
-    return ratioFormula('')
-  }
+const namedFormulas: (readonly [GumName, Formula])[] = [
+  ...prefixes.flatMap((prefix) =>
+    axes.flatMap(([letter, axis]) =>
+      modes.map(([mode, toCss]) => {
+        const name: ViewportName = `${prefix}v${letter}${mode}`
+        return [name, viewportFormula(`${prefix}v${letter}`, axis, toCss)] as const
+      }),
+    ),
+  ),
+  ...ratios.map(([name, scale]) => [name, ratioFormula(scale)] as const),
+]
 
-  const mode = name.endsWith('c') ? 'c' : name.endsWith('e') ? 'e' : ''
-  return viewportFormula(name.slice(0, name.length - mode.length), mode)
-}
+const formulas = Object.fromEntries<Formula>(namedFormulas)
+
+export const gumNames: readonly GumName[] = namedFormulas.map(([name]) => name)
+export const formulaOf = (name: GumName): Formula => formulas[name]
