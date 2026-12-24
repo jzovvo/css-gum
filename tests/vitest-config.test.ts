@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
 
 it('collects its own tests but not those of copies under .claude, even when it is such a copy', () => {
-  const temp = mkdtempSync(join(tmpdir(), 'css-gum-'))
+  const temp = realpathSync(mkdtempSync(join(tmpdir(), 'css-gum-')))
   const root = join(temp, '.claude/worktrees/own')
   for (const file of ['tests/own.test.ts', '.claude/worktrees/other/tests/other.test.ts']) {
     mkdirSync(dirname(join(root, file)), { recursive: true })
