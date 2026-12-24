@@ -15,7 +15,7 @@ beforeAll(() => {
   // would otherwise pass its dry run on to this pack and leave no tarball
   run('npm', ['pack', '--ignore-scripts', '--no-dry-run', `--pack-destination=${project}`])
   writeFileSync(join(project, 'package.json'), '{}')
-  // Offline, so that nothing but the tarball can get into the project
+  // Offline, because the tarball needs nothing from the registry
   run(
     'npm',
     ['install', `./${manifest.name}-${manifest.version}.tgz`, '--offline', '--no-dry-run'],
