@@ -14,6 +14,8 @@ const call = (name: string, ...args: unknown[]): string =>
 const width = { draft: '--gum-draft', max: '--gum-max', align: '--gum-align' }
 const height = { draft: '--gum-draft-h', max: '--gum-max-h', align: '--gum-align-h' }
 
+const inReadme = (value: number) => value
+
 const printedUnit = (value: number, unit: string) => (value === 0 && unit !== '%' ? '' : unit)
 
 interface Settings {
@@ -31,33 +33,33 @@ type Row = [
 ]
 
 const casesBySource: Record<string, Row[]> = {
-  'README: screen widths, on the 1440 design': [
-    [[300], 1280, {}, 266.667, 266.667, 266.667],
-    [[300], 1440, {}, 300, 300, 300],
-    [[300], 1920, {}, 400, 300, 540],
+  'README setup: screen widths, on the 1440 design': [
+    [[300], 1280, {}, inReadme(266.667), inReadme(266.667), 266.667],
+    [[300], 1440, {}, inReadme(300), inReadme(300), 300],
+    [[300], 1920, {}, inReadme(400), inReadme(300), 540],
   ],
-  'README: the sticker, vwe(100)': [
-    [[100], 1280, {}, 88.889, 88.889, 88.889],
-    [[100], 1440, {}, 100, 100, 100],
-    [[100], 1920, {}, 133.333, 100, 340],
-    [[100], 2560, {}, 177.778, 100, 660],
+  'README setup: the sticker, vwe(100)': [
+    [[100], 1280, {}, 88.889, 88.889, inReadme(88.889)],
+    [[100], 1440, {}, 100, 100, inReadme(100)],
+    [[100], 1920, {}, 133.333, 100, inReadme(340)],
+    [[100], 2560, {}, 177.778, 100, inReadme(660)],
   ],
-  'README: --gum-max 1920': [
-    [[300], 1440, { max: 1920 }, 300, 300, 300],
-    [[300], 1920, { max: 1920 }, 400, 400, 400],
-    [[300], 2560, { max: 1920 }, 533.333, 400, 720],
+  'README setup: --gum-max 1920': [
+    [[300], 1440, { max: 1920 }, 300, inReadme(300), 300],
+    [[300], 1920, { max: 1920 }, 400, inReadme(400), 400],
+    [[300], 2560, { max: 1920 }, 533.333, inReadme(400), 720],
   ],
-  'README: right-aligned, and positioned from the right': [
-    [[100], 1920, { align: 1 }, 133.333, 100, 580],
-    [[20], 1920, { align: 0.2 }, 26.667, 20, 116],
+  'README setup: right-aligned, and positioned from the right': [
+    [[100], 1920, { align: 1 }, 133.333, 100, inReadme(580)],
+    [[20], 1920, { align: 0.2 }, 26.667, 20, inReadme(116)],
   ],
-  'README: a number from another design': [
-    [[300, 1920], 1440, {}, 225, 225, 225],
-    [[300, 1920], 1920, {}, 300, 300, 300],
+  'README setup: a number from another design': [
+    [[300, 1920], 1440, {}, inReadme(225), 225, 225],
+    [[300, 1920], 1920, {}, inReadme(300), 300, 300],
   ],
-  'README: the 900 high and the 375 wide designs': [
-    [[300], 1080, { draft: 900 }, 360, 300, 390],
-    [[300], 375, { draft: 375 }, 300, 300, 300],
+  'README setup: the 900 high and the 375 wide designs': [
+    [[300], 1080, { draft: 900 }, inReadme(360), 300, 390],
+    [[300], 375, { draft: 375 }, inReadme(300), 300, 300],
   ],
   'beyond the README: screens around --gum-max': [
     [[300], 1280, { max: 1920 }, 266.667, 266.667, 266.667],
@@ -128,9 +130,9 @@ describe('percent, em and lh', () => {
   })
 
   it.each([
-    [35.5, 77, 46.1039, 0.461039],
-    [2, 20, 10, 0.1],
-    [39, 26, 150, 1.5],
+    [35.5, 77, inReadme(46.1039), 0.461039],
+    [2, 20, 10, inReadme(0.1)],
+    [39, 26, 150, inReadme(1.5)],
     [-1.5, 16, -9.375, -0.09375],
     [35.5, -77, -46.1039, -0.461039],
     [0, 424, 0, 0],
