@@ -1,9 +1,5 @@
-const prefixes = ['', 'd', 'l', 's'] as const
-const sides = ['w', 'h'] as const
-const modes = ['', 'c', 'e'] as const
-
-type Mode = (typeof modes)[number]
-export type ViewportName = `${(typeof prefixes)[number]}v${(typeof sides)[number]}${Mode}`
+type Mode = '' | 'c' | 'e'
+export type ViewportName = `${'' | 'd' | 'l' | 's'}v${'w' | 'h'}${Mode}`
 export type RatioName = 'percent' | 'em' | 'lh'
 export type GumName = ViewportName | RatioName
 
@@ -14,7 +10,6 @@ export const describeArgument = (arg: unknown) => {
   if (typeof arg === 'string') {
     return JSON.stringify(arg)
   }
-  // String() throws on an object without a prototype
   return Object(arg) === arg ? 'an object' : String(arg)
 }
 
@@ -27,7 +22,9 @@ const fromNumbers =
     if (args.length > 2) {
       return { reason: 'takes at most 2 arguments' }
     }
-    if (args.slice(0, required).filter((arg) => arg !== undefined).length < required) {
+
+    const [first, second] = args.map((arg) => (arg === undefined ? undefined : toNumber(arg)))
+    if (first === undefined || (required === 2 && second === undefined)) {
       return { reason: required === 1 ? 'needs a number' : 'needs 2 numbers' }
     }
 
@@ -36,8 +33,7 @@ const fromNumbers =
       return { reason: `${describeArgument(args[wrong])} is not a finite number` }
     }
 
-    const [first, second] = args.map((arg) => (arg === undefined ? undefined : toNumber(arg)))
-    return convert(first!, second)
+    return convert(first, second)
   }
 
 const viewportFormula = (unit: string, mode: Mode) => {
@@ -53,7 +49,6 @@ const viewportFormula = (unit: string, mode: Mode) => {
       return { css: `calc(${value} * 100${unit} / ${size})` }
     }
 
-    // --gum-max belongs to the draft of the current breakpoint, not to one given in the call
     const stop = `${draft ?? `var(--gum-max${axis}, ${size})`} * 1px`
     const capped = `${value} * min(100${unit}, ${stop}) / ${size}`
     if (mode === 'c') {
@@ -72,17 +67,17 @@ const ratioFormula = (scale: '' | ' * 100%' | ' * 1em') =>
       : { css: `calc(${dividend} / ${divisor}${scale})` },
   )
 
-const viewportFormulas = prefixes.flatMap((prefix) =>
-  sides.flatMap((side) =>
-    modes.map(
-      (mode) => [`${prefix}v${side}${mode}`, viewportFormula(`${prefix}v${side}`, mode)] as const,
-    ),
-  ),
-)
+export const formulaOf = (name: GumName): Formula => {
+  if (name === 'percent') {
+    return ratioFormula(' * 100%')
+  }
+  if (name === 'em') {
+    return ratioFormula(' * 1em')
+  }
+  if (name === 'lh') {
+    return ratioFormula('')
+  }
 
-export const formulas = Object.fromEntries([
-  ...viewportFormulas,
-  ['percent', ratioFormula(' * 100%')],
-  ['em', ratioFormula(' * 1em')],
-  ['lh', ratioFormula('')],
-]) as Record<GumName, Formula>
+  const mode = name.endsWith('c') ? 'c' : name.endsWith('e') ? 'e' : ''
+  return viewportFormula(name.slice(0, name.length - mode.length), mode)
+}

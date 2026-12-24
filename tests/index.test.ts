@@ -1,19 +1,27 @@
 import { runInNewContext } from 'node:vm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formulas } from '../src/formulas'
+import { formulaOf } from '../src/formulas'
 import * as gum from '../src/index'
 
-const modes = ['', 'c', 'e']
-const prefixes = ['', 'd', 'l', 's']
-const viewportNames = prefixes.flatMap((prefix) =>
-  ['w', 'h'].flatMap((side) => modes.map((mode) => `${prefix}v${side}${mode}`)),
+const viewportCases = ['', 'd', 'l', 's'].flatMap((prefix) =>
+  ['w', 'h'].flatMap((side) =>
+    ['', 'c', 'e'].map((mode) => ({
+      name: `${prefix}v${side}${mode}`,
+      unit: `${prefix}v${side}`,
+      side,
+      mode,
+    })),
+  ),
 )
 
-type Call = (...args: unknown[]) => string
-const call = (name: string, ...args: unknown[]) => (gum as Record<string, Call>)[name]!(...args)
+const call = (name: string, ...args: unknown[]): string =>
+  Reflect.apply(Reflect.get(gum, name), undefined, args)
 
-// Resolves a returned value the way a browser would, without checking CSS unit rules
-const compute = (css: string, variables: Record<string, number>, units: Record<string, number>) => {
+const computeIgnoringUnits = (
+  css: string,
+  variables: Record<string, number>,
+  units: Record<string, number>,
+) => {
   let expression = css
   const innermostVar = /var\((--[\w-]+)(?:, ([^()]*))?\)/
   while (innermostVar.test(expression)) {
@@ -29,7 +37,7 @@ const compute = (css: string, variables: Record<string, number>, units: Record<s
     .replace(/100%/g, '100')
     .replace(/calc\(/g, '(')
     .replace(/\b(min|max)\(/g, 'Math.$1(')
-  return runInNewContext(expression) as number
+  return runInNewContext(expression)
 }
 
 const width = { draft: '--gum-draft', max: '--gum-max', align: '--gum-align' }
@@ -42,8 +50,7 @@ const settings = [
   { title: 'a stopping size and left alignment', max: 1920, align: 0 },
 ]
 
-describe.each(viewportNames)('%s', (name) => {
-  const [, unit, side, mode] = /^([dls]?v([wh]))([ce]?)$/.exec(name)!
+describe.each(viewportCases)('$name', ({ name, unit, side, mode }) => {
   const [own, other] = side === 'w' ? [width, height] : [height, width]
 
   it.each(settings)('follows the CSS variables: $title', ({ max, align }) => {
@@ -65,19 +72,16 @@ describe.each(viewportNames)('%s', (name) => {
 
           const size = draft ?? 1440
           const stop = draft ?? max ?? 1440
-          const expected = {
-            '': (value * viewport) / size,
-            c: (value * Math.min(viewport, stop)) / size,
-            e:
-              Math.max(0, viewport - stop) * (align ?? 0.5) +
-              (value * Math.min(viewport, stop)) / size,
-          }[mode!]
+          const capped = (value * Math.min(viewport, stop)) / size
+          const offset = Math.max(0, viewport - stop) * (align ?? 0.5)
+          const expected =
+            mode === '' ? (value * viewport) / size : mode === 'c' ? capped : offset + capped
 
           const css = call(name, value, draft)
-          expect(compute(css, variables, { [`100${unit}`]: viewport }), css).toBeCloseTo(
-            expected!,
-            6,
-          )
+          expect(
+            computeIgnoringUnits(css, variables, { [`100${unit}`]: viewport }),
+            css,
+          ).toBeCloseTo(expected, 6)
         }
       }
     }
@@ -92,13 +96,15 @@ describe('percent, em and lh', () => {
     [0, 424],
   ])('compute %s of %s', (dividend, divisor) => {
     const quotient = dividend / divisor
-    expect(compute(gum.percent(dividend, divisor), {}, {})).toBeCloseTo(quotient * 100, 6)
-    expect(compute(gum.em(dividend, divisor), {}, {})).toBeCloseTo(quotient, 6)
-    expect(compute(gum.lh(dividend, divisor), {}, {})).toBeCloseTo(quotient, 6)
+    expect(computeIgnoringUnits(gum.percent(dividend, divisor), {}, {})).toBeCloseTo(
+      quotient * 100,
+      6,
+    )
+    expect(computeIgnoringUnits(gum.em(dividend, divisor), {}, {})).toBeCloseTo(quotient, 6)
+    expect(computeIgnoringUnits(gum.lh(dividend, divisor), {}, {})).toBeCloseTo(quotient, 6)
   })
 })
 
-// The computed values above ignore units, so these pin what makes each string valid CSS
 it.each([
   [gum.vw(300), 'calc(300 * 100vw / var(--gum-draft))'],
   [
@@ -113,7 +119,7 @@ it.each([
   [gum.percent(25, 100), 'calc(25 / 100 * 100%)'],
   [gum.em(24, 16), 'calc(24 / 16 * 1em)'],
   [gum.lh(24, 16), 'calc(24 / 16)'],
-])('returns %s', (css, expected) => {
+])('returns valid CSS with its units: %s', (css, expected) => {
   expect(css).toBe(expected)
 })
 
@@ -123,7 +129,9 @@ it('counts numeric strings as numbers', () => {
 })
 
 it('exports the 27 functions and nothing else', () => {
-  expect(Object.keys(gum).sort()).toEqual([...viewportNames, 'percent', 'em', 'lh'].sort())
+  expect(Object.keys(gum).sort()).toEqual(
+    [...viewportCases.map(({ name }) => name), 'percent', 'em', 'lh'].sort(),
+  )
 })
 
 describe('wrong arguments', () => {
@@ -167,8 +175,8 @@ describe('wrong arguments', () => {
   })
 
   it('leaves the reporting to whoever asks for a formula', () => {
-    expect(formulas.vw(['abc'])).toEqual({ reason: '"abc" is not a finite number' })
-    expect(formulas.percent(['1', '0'])).toEqual({ reason: 'cannot divide by 0' })
+    expect(formulaOf('vw')(['abc'])).toEqual({ reason: '"abc" is not a finite number' })
+    expect(formulaOf('percent')(['1', '0'])).toEqual({ reason: 'cannot divide by 0' })
     expect(warn).not.toHaveBeenCalled()
   })
 })

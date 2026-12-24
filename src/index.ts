@@ -1,13 +1,14 @@
-import { describeArgument, formulas } from './formulas'
+import { describeArgument, formulaOf } from './formulas'
 import type { GumName, RatioName, ViewportName } from './formulas'
 import { consoleWarn } from './utils/console'
 
 type Numeric = number | string
 
-const toCss =
-  (name: GumName) =>
-  (...args: unknown[]) => {
-    const conversion = formulas[name](args)
+const toCss = (name: GumName) => {
+  const formula = formulaOf(name)
+
+  return (...args: unknown[]) => {
+    const conversion = formula(args)
     if ('css' in conversion) {
       return conversion.css
     }
@@ -15,6 +16,7 @@ const toCss =
     consoleWarn(`${name}(${args.map(describeArgument).join(', ')}): ${conversion.reason}`)
     return ''
   }
+}
 
 const viewport = (name: ViewportName): ((value: Numeric, draft?: Numeric) => string) => toCss(name)
 const ratio = (name: RatioName): ((dividend: Numeric, divisor: Numeric) => string) => toCss(name)
