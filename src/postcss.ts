@@ -10,8 +10,10 @@ const cssGum: PluginCreator<GumOptions> = (options) => {
     postcssPlugin: 'css-gum',
     OnceExit(root) {
       root.walkDecls((decl) => {
-        const value = replaceCalls(decl.value, decl.prop, find)
-        if (value !== decl.value) {
+        const { raws } = decl
+        const source = raws.value?.value === decl.value ? raws.value.raw : decl.value
+        const value = replaceCalls(source, decl.prop, find)
+        if (value !== source) {
           decl.value = value
         }
       })

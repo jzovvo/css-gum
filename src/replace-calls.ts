@@ -59,8 +59,9 @@ export const replaceCalls = (
       continue
     }
 
-    const css = call(splitArguments(tokens.slice(index + 2, close)), property)
-    result += css ?? tokens.slice(index, close + 1).join('')
+    const source = tokens.slice(index, close + 1).join('')
+    const css = call(source, splitArguments(tokens.slice(index + 2, close)), property)
+    result += css ?? source
     if (css !== undefined && /^[^\s,)]/.test(tokens[close + 1] ?? '')) {
       result += ' '
     }

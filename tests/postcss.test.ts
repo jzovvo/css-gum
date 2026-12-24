@@ -1,5 +1,5 @@
 import postcss from 'postcss'
-import type { Rule } from 'postcss'
+import type { Root, Rule } from 'postcss'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as gum from '../src/index'
 import cssGum from '../src/postcss'
@@ -81,9 +81,13 @@ it('still converts a call after a url or a string', async () => {
 it.each([
   ['vw(abc)', 'vw(abc): "abc" is not a finite number'],
   ['vw()', 'vw(): needs a number'],
-  ['vw(10,)', 'vw(10, ): "" is not a finite number'],
+  ['vw(10,)', 'vw(10,): "" is not a finite number'],
   ['vw(10 20)', 'vw(10 20): separate the arguments with commas'],
-  ['vw(10/**/20)', 'vw(10 20): separate the arguments with commas'],
+  ['vw(10/**/20)', 'vw(10/**/20): separate the arguments with commas'],
+  ['vw(10 /* a */ 20)', 'vw(10 /* a */ 20): separate the arguments with commas'],
+  ['vw( 20 ,0 )', 'vw( 20 ,0 ): the draft size must be greater than 0'],
+  ['vw(20,\n 0)', 'vw(20,\n 0): the draft size must be greater than 0'],
+  ['percent(35.5,0)', 'percent(35.5,0): cannot divide by 0'],
   ['vw(20, 1440, 1)', 'vw(20, 1440, 1): takes at most 2 arguments'],
   ['vw(20, 0)', 'vw(20, 0): the draft size must be greater than 0'],
   ['em(1)', 'em(1): needs 2 numbers'],
@@ -99,6 +103,38 @@ it.each([
     expect(warnings()).toEqual([message])
     warn.mockClear()
   }
+})
+
+it.each(['width', '--x'])(
+  'quotes the comments of a call in %s when another call of the value is converted',
+  async (property) => {
+    const css = `.a { ${property}: vw(20, /* a */ 0) vw(1) }`
+
+    expect(await convert(css)).toBe(`.a { ${property}: vw(20, /* a */ 0) ${vw(1)} }`)
+    expect(warnings()).toEqual(['vw(20, /* a */ 0): the draft size must be greater than 0'])
+  },
+)
+
+it('quotes the comments of a call that warns about "length:"', async () => {
+  await convert('.a { color: vw(10, /* a */ 1440) }')
+
+  expect(warnings()).toEqual(['vw(10, /* a */ 1440): "color" takes a color, is "length:" missing?'])
+})
+
+it('converts the value another plugin has put in place of one with a comment', async () => {
+  const rewriter = {
+    postcssPlugin: 'rewriter',
+    Once(root: Root) {
+      root.walkDecls((decl) => {
+        decl.value = 'vw(2)'
+      })
+    },
+  }
+  const result = await postcss([rewriter, cssGum()]).process('.a { width: vw(1 /* a */) }', {
+    from: undefined,
+  })
+
+  expect(result.css).toBe(`.a { width: ${vw(2)} }`)
 })
 
 it('converts the calls that another plugin adds while the rules are visited', async () => {
