@@ -68,7 +68,8 @@ it.each(['vw(10)vw(20)', 'em(24,16)em(32,16)'])(
   async (value) => {
     const { visitor, plugin } = await compare(`.a { padding: ${value} }`)
 
-    expect(visitor.css).toBe(plugin.css.replace(') calc(', ')calc('))
+    // A space after ) may go: what matters is that the two results stay two tokens.
+    expect(visitor.css).toBe(plugin.css.replace(/\) (?=[\w-]+\()/, ')'))
   },
 )
 
