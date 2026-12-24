@@ -14,8 +14,6 @@ const vite = { build: ['vite', 'build'], output: 'dist' }
 const withoutTailwindPostcss = (config: string) =>
   config.replace(/^.*@tailwindcss\/postcss.*\n/m, '')
 
-// Tailwind finds classes in any file of the project. Left out of the pages, the README's HTML
-// is never parsed by Next.js or Vite, which would hold it to more than being HTML
 const forTailwindToScan = (html: string) => ({ 'examples.html': html })
 
 const stylesheetPage = '<link rel="stylesheet" href="/style.css">\n'
@@ -32,7 +30,6 @@ export const projects: Project[] = [
         files: {
           'postcss.config.mjs': readme.postcssConfig(),
           'app/globals.css': readme.tailwindCss(),
-          // No page of our own: Next.js always builds a 404 page, and that uses this layout
           'app/layout.js': `import './globals.css'
 export default ({ children }) => children
 `,
