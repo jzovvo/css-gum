@@ -1,6 +1,6 @@
-import {consoleWarn} from '../../utils/console'
+import { consoleWarn } from '../../utils/console'
 import fs from 'fs'
-import {dirname} from 'path'
+import { dirname } from 'path'
 
 const readExistingConfig = (filePath: string): string => {
   try {
@@ -42,7 +42,7 @@ export const writeConfigToFiles = (_config: string, outputPaths: string[]) => {
     }
 
     if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, {recursive: true})
+      fs.mkdirSync(dir, { recursive: true })
     }
 
     try {

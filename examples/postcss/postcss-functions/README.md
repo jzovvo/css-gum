@@ -25,13 +25,13 @@ npm run dev
 - Configure css-gum functions in `postcss.config.ts`:
 
 ```ts
-import { Gen } from "css-gum/node";
-import type { Config } from "postcss-load-config";
+import { Gen } from 'css-gum/node'
+import type { Config } from 'postcss-load-config'
 
 export default {
   plugins: {
-    "@tailwindcss/postcss": {},
-    "postcss-functions": {
+    '@tailwindcss/postcss': {},
+    'postcss-functions': {
       functions: {
         // Add all functions to be used for postcss-functions to intercept and replace
         // Assuming two design drafts at 375px and 1440px sizes
@@ -39,7 +39,7 @@ export default {
       },
     },
   },
-} satisfies Config;
+} satisfies Config
 ```
 
 This configuration generates the following functions:
@@ -90,12 +90,12 @@ Number suffixes correspond to design draft sizes:
 - Use `Snippet.writeSnippetsToFiles` to write all snippet configurations to specified files
 
 ```ts
-import { Gen, Snippet } from "css-gum/node";
-import { join } from "path";
+import { Gen, Snippet } from 'css-gum/node'
+import { join } from 'path'
 
-const draftWidthPoints = [375, 1440];
-const mediaQueryPoints = [375, 768, 1440];
-const snippetOutput = [join(import.meta.dirname, ".vscode/css-gum.code-snippets")];
+const draftWidthPoints = [375, 1440]
+const mediaQueryPoints = [375, 768, 1440]
+const snippetOutput = [join(import.meta.dirname, '.vscode/css-gum.code-snippets')]
 
 Snippet.writeSnippetsToFiles(
   {
@@ -104,7 +104,7 @@ Snippet.writeSnippetsToFiles(
     ...Snippet.genVSCodeSnippetPicture({ points: mediaQueryPoints, pointOffset: -1 }),
   },
   snippetOutput,
-);
+)
 ```
 
 ![](../_assets/snippet.gif)
@@ -114,13 +114,16 @@ Snippet.writeSnippetsToFiles(
 Currently provides functionality to write `tailwindcss` configuration files, with a process similar to Snippet.
 
 ```js
-import { Config } from "css-gum/node";
-import { join } from "path";
+import { Config } from 'css-gum/node'
+import { join } from 'path'
 
-const mediaQueryPoints = [375, 768, 1440];
-const tailwindConfigOutput = [join(import.meta.dirname, "css/tailwind/_config.css")];
+const mediaQueryPoints = [375, 768, 1440]
+const tailwindConfigOutput = [join(import.meta.dirname, 'css/tailwind/_config.css')]
 
-Config.writeConfigToFiles(Config.genTailwindBreakpointConfig({ points: mediaQueryPoints }), tailwindConfigOutput);
+Config.writeConfigToFiles(
+  Config.genTailwindBreakpointConfig({ points: mediaQueryPoints }),
+  tailwindConfigOutput,
+)
 ```
 
 `Config.genTailwindBreakpointConfig` generates configuration similar to the following, then uses `Config.writeConfigToFiles` to write it to specified file paths.

@@ -1,5 +1,5 @@
-import {describe, it, expect} from 'vitest'
-import {genVSCodeSnippetPicture} from '../../../src/modules/build-snippets/rwd-picture'
+import { describe, it, expect } from 'vitest'
+import { genVSCodeSnippetPicture } from '../../../src/modules/build-snippets/rwd-picture'
 
 describe('modules/build-snippets/rwd-picture', () => {
   describe('genVSCodeSnippetPicture', () => {

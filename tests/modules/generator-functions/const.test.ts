@@ -1,5 +1,5 @@
-import {describe, it, expect} from 'vitest'
-import {DEFAULT} from '../../../src/modules/generator-functions/const'
+import { describe, it, expect } from 'vitest'
+import { DEFAULT } from '../../../src/modules/generator-functions/const'
 
 describe('modules/generator-functions/const', () => {
   describe('DEFAULT constants', () => {
@@ -59,17 +59,39 @@ describe('modules/generator-functions/const', () => {
 
     it('should have all required properties', () => {
       const requiredKeys = [
-        'space', 'firstIndex', 'order',
-        'nameVw', 'nameDvw', 'nameLvw', 'nameSvw',
-        'nameVwc', 'nameDvwc', 'nameLvwc', 'nameSvwc',
-        'nameVwe', 'nameDvwe', 'nameLvwe', 'nameSvwe',
-        'nameVh', 'nameDvh', 'nameLvh', 'nameSvh',
-        'nameVhc', 'nameDvhc', 'nameLvhc', 'nameSvhc',
-        'nameVhe', 'nameDvhe', 'nameLvhe', 'nameSvhe',
-        'nameEm', 'nameLh', 'namePercent',
+        'space',
+        'firstIndex',
+        'order',
+        'nameVw',
+        'nameDvw',
+        'nameLvw',
+        'nameSvw',
+        'nameVwc',
+        'nameDvwc',
+        'nameLvwc',
+        'nameSvwc',
+        'nameVwe',
+        'nameDvwe',
+        'nameLvwe',
+        'nameSvwe',
+        'nameVh',
+        'nameDvh',
+        'nameLvh',
+        'nameSvh',
+        'nameVhc',
+        'nameDvhc',
+        'nameLvhc',
+        'nameSvhc',
+        'nameVhe',
+        'nameDvhe',
+        'nameLvhe',
+        'nameSvhe',
+        'nameEm',
+        'nameLh',
+        'namePercent',
       ]
 
-      requiredKeys.forEach(key => {
+      requiredKeys.forEach((key) => {
         expect(DEFAULT).toHaveProperty(key)
       })
     })

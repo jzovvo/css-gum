@@ -1,4 +1,3 @@
-
 const colors = {
   red: '\x1b[31m',
   yellow: '\x1b[33m',

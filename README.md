@@ -42,24 +42,24 @@ npm install css-gum
 ## Quick Start
 
 ```typescript
-import { Core } from "css-gum";
+import { Core } from 'css-gum'
 
 // Basic usage
-Core.vw(20, 1440); // '1.39vw'
-Core.vh(30, 1080); // '2.78vh'
+Core.vw(20, 1440) // '1.39vw'
+Core.vh(30, 1080) // '2.78vh'
 
 // viewport variants
-Core.dvw(20, 1440); // '1.39dvw' - dynamic viewport
-Core.svw(20, 1440); // '1.39svw' - small viewport
+Core.dvw(20, 1440) // '1.39dvw' - dynamic viewport
+Core.svw(20, 1440) // '1.39svw' - small viewport
 
 // Clamped and extended
-Core.vwc(20, 1440); // 'min(20px, 1.39vw)' - limit max value
-Core.vwe(20, 1440, 0.8); // 'calc((100vw - 1440px) * 0.8 + 20px)' - extended scaling
+Core.vwc(20, 1440) // 'min(20px, 1.39vw)' - limit max value
+Core.vwe(20, 1440, 0.8) // 'calc((100vw - 1440px) * 0.8 + 20px)' - extended scaling
 
 // Other utilities
-Core.percent(10, 100); // '10%'
-Core.em(24, 16); // '1.5em'
-Core.lh(24, 16); // '1.5'
+Core.percent(10, 100) // '10%'
+Core.em(24, 16) // '1.5em'
+Core.lh(24, 16) // '1.5'
 ```
 
 ## Usage Examples
@@ -88,20 +88,20 @@ Core.lh(child, parent, space?); // Line height ratio
 Computational core without parameter validation.
 
 ```typescript
-import { Util } from "css-gum";
+import { Util } from 'css-gum'
 
-const toVw = Util.cssPxToVw(1440);
-toVw(20); // '1.39vw'
+const toVw = Util.cssPxToVw(1440)
+toVw(20) // '1.39vw'
 
-const toVwe = Util.cssPxToVwe(1440)(0.5);
-toVwe(20); // 'calc((100vw - 1440px) * 0.5 + 20px)'
+const toVwe = Util.cssPxToVwe(1440)(0.5)
+toVwe(20) // 'calc((100vw - 1440px) * 0.5 + 20px)'
 
-Util.percent(100)(25); // 25
-Util.pxToVw(1440)(20); // 1.39 - equivalent to percent
-Util.pxToVh(1080)(20); // 1.85 - equivalent to percent
-Util.cssPercent(100)(25); // '25%'
-Util.cssEm(24, 16); // '1.5em'
-Util.cssLh(24, 16); // '1.5'
+Util.percent(100)(25) // 25
+Util.pxToVw(1440)(20) // 1.39 - equivalent to percent
+Util.pxToVh(1080)(20) // 1.85 - equivalent to percent
+Util.cssPercent(100)(25) // '25%'
+Util.cssEm(24, 16) // '1.5em'
+Util.cssLh(24, 16) // '1.5'
 
 // Supports all viewport variants: vw/dvw/lvw/svw/vh/dvh/lvh/svh
 // Clamped: cssPxToVwc/cssPxToDvwc/cssPxToVhc/cssPxToDvhc etc.
@@ -125,18 +125,18 @@ Batch generate functions for multiple design draft breakpoints.
 #### `genFuncsDraftWidth(options)` / `genFuncsDraftHeight(options)`
 
 ```typescript
-import { Gen } from "css-gum";
+import { Gen } from 'css-gum'
 
 const funcs = Gen.genFuncsDraftWidth({
   points: [375, 768, 1440],
-  nameVw: "mobile", // Custom name
-  nameDvw: "", // Skip dvw
-  snippetPrefixVw: "m", // Custom snippet prefix
+  nameVw: 'mobile', // Custom name
+  nameDvw: '', // Skip dvw
+  snippetPrefixVw: 'm', // Custom snippet prefix
   space: 1, // Default with space
-});
+})
 
-funcs.core.mobile0(20); // '5.33vw ' - 375px breakpoint
-funcs.VSCodeSnippet; // VSCode Snippet object
+funcs.core.mobile0(20) // '5.33vw ' - 375px breakpoint
+funcs.VSCodeSnippet // VSCode Snippet object
 // Supports all width-related function names and snippet prefix customization: vw/dvw/lvw/svw, vwc/dvwc/lvwc/svwc, vwe/dvwe/lvwe/svwe
 ```
 
@@ -144,13 +144,13 @@ funcs.VSCodeSnippet; // VSCode Snippet object
 
 ```typescript
 const customCore = Gen.genFuncsCore({
-  nameVw: "toVw",
-  namePercent: "toPercent",
-  snippetPrefixVw: "v", // Custom snippet prefix
-  snippetPrefixPercent: "pct", // Custom snippet prefix
+  nameVw: 'toVw',
+  namePercent: 'toPercent',
+  snippetPrefixVw: 'v', // Custom snippet prefix
+  snippetPrefixPercent: 'pct', // Custom snippet prefix
   space: 1, // Default with space
-});
-customCore.VSCodeSnippet; // VSCode Snippet object
+})
+customCore.VSCodeSnippet // VSCode Snippet object
 // Supports all core function names and snippet prefix customization:
 // viewport: vw/dvw/lvw/svw, vh/dvh/lvh/svh, vwc/vhc series, vwe/vhe series
 // others: percent, em, lh
@@ -167,19 +167,19 @@ Generate Tailwind CSS breakpoint configuration, Node.js environment only.
 // import { Config } from "css-gum";
 
 // Node.js environment - includes file writing functionality
-import { Config } from "css-gum/node";
+import { Config } from 'css-gum/node'
 
 const config = Config.genTailwindBreakpointConfig({
   points: [375, 768, 1440],
-  prefix: "breakpoint-p", // CSS variable prefix (default)
+  prefix: 'breakpoint-p', // CSS variable prefix (default)
   firstIndex: 0, // Starting index (default)
-  unit: "px", // Unit (default)
-  wrapper: "theme", // CSS rule wrapper (default)
-  order: "asc", // Sort order (default)
-});
+  unit: 'px', // Unit (default)
+  wrapper: 'theme', // CSS rule wrapper (default)
+  order: 'asc', // Sort order (default)
+})
 
 // writeConfigToFiles - Node.js environment only, automatically create directories, backup files
-Config.writeConfigToFiles(config, ["./src/styles/config.css"]);
+Config.writeConfigToFiles(config, ['./src/styles/config.css'])
 ```
 
 ### Snippet Module
@@ -195,15 +195,15 @@ Auto-generate VSCode Snippets, write function is Node.js only.
 // import { Gen, Snippet } from "css-gum";
 
 // Node.js environment - includes file writing functionality
-import { Gen, Snippet } from "css-gum/node";
+import { Gen, Snippet } from 'css-gum/node'
 
 // Method 1: Get from Gen
-const funcs = Gen.genFuncsCore();
-Snippet.writeSnippetsToFiles(funcs.VSCodeSnippet, [".vscode/css.code-snippets"]);
+const funcs = Gen.genFuncsCore()
+Snippet.writeSnippetsToFiles(funcs.VSCodeSnippet, ['.vscode/css.code-snippets'])
 
 // Method 2: Direct generation
-const snippets = Snippet.genVSCodeSnippetCore();
-Snippet.writeSnippetsToFiles(snippets, [".vscode/css.code-snippets"]);
+const snippets = Snippet.genVSCodeSnippetCore()
+Snippet.writeSnippetsToFiles(snippets, ['.vscode/css.code-snippets'])
 
 // writeSnippetsToFiles - Node.js environment only
 // Auto-merge existing snippets, create backups, build directories
@@ -225,19 +225,19 @@ Draft series parameter: `pointsSize` - Number of breakpoints generated
 const pictureSnippets = Snippet.genVSCodeSnippetPicture({
   points: [768, 1024], // Required: breakpoint array
   pointOffset: -1, // Breakpoint offset (default: 0)
-  snippetPrefixPic: "pic", // snippet prefix (default: "pic")
-});
+  snippetPrefixPic: 'pic', // snippet prefix (default: "pic")
+})
 
 // Media queries (default scope: html, css, sass, scss, less, stylus)
 const mediaSnippets = Snippet.genVSCodeSnippetMediaQuery({
   points: [768, 1024], // Required: breakpoint array
   firstIndex: 0, // Starting index (default: 0)
-  snippetPrefixMin: "min-p", // Min width prefix (default)
-  snippetPrefixMax: "max-p", // Max width prefix (default)
+  snippetPrefixMin: 'min-p', // Min width prefix (default)
+  snippetPrefixMax: 'max-p', // Max width prefix (default)
   pointOffset: 0, // Breakpoint offset (default)
-  order: "asc", // Sort order (default)
-  scope: ["css", "sass"], // Custom scope (optional)
-});
+  order: 'asc', // Sort order (default)
+  scope: ['css', 'sass'], // Custom scope (optional)
+})
 // Generates bracket (css, scss, less) and indent (sass, stylus) syntax
 ```
 

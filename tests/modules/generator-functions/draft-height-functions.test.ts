@@ -1,5 +1,5 @@
-import {describe, it, expect} from 'vitest'
-import {genFuncsDraftHeight} from '../../../src/modules/generator-functions/draft-height-functions'
+import { describe, it, expect } from 'vitest'
+import { genFuncsDraftHeight } from '../../../src/modules/generator-functions/draft-height-functions'
 
 describe('modules/generator-functions/draft-height-functions', () => {
   describe('genFuncsDraftHeight', () => {
@@ -8,8 +8,8 @@ describe('modules/generator-functions/draft-height-functions', () => {
         points: [600, 800, 1080],
       })
 
-      expect(result.core.vh0(60)).toBe('10vh')  // 600px
-      expect(result.core.vh1(80)).toBe('10vh')  // 800px
+      expect(result.core.vh0(60)).toBe('10vh') // 600px
+      expect(result.core.vh1(80)).toBe('10vh') // 800px
       expect(result.core.vh2(108)).toBe('10vh') // 1080px
     })
 
@@ -51,9 +51,9 @@ describe('modules/generator-functions/draft-height-functions', () => {
         points: [1080, 0, 600, -100, 800],
       })
 
-      expect(result.core.vh0(60)).toBe('10vh')   // 600px
-      expect(result.core.vh1(80)).toBe('10vh')   // 800px
-      expect(result.core.vh2(108)).toBe('10vh')  // 1080px
+      expect(result.core.vh0(60)).toBe('10vh') // 600px
+      expect(result.core.vh1(80)).toBe('10vh') // 800px
+      expect(result.core.vh2(108)).toBe('10vh') // 1080px
     })
 
     it('should generate VSCode snippets', () => {
@@ -88,7 +88,6 @@ describe('modules/generator-functions/draft-height-functions', () => {
 
       expect(result.VSCodeSnippet.customVh0.prefix).toBe('customVh0')
     })
-
   })
 
   describe('spaceOverride functionality', () => {

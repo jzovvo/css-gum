@@ -1,4 +1,4 @@
-import {describe, it, expect} from 'vitest'
+import { describe, it, expect } from 'vitest'
 import * as cssGum from '../src/index.browser'
 import * as cssGumNode from '../src/index.node'
 

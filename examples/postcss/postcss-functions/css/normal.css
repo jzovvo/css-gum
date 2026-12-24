@@ -1,6 +1,6 @@
 .clampExtend {
   position: relative;
-  background: #45403B;
+  background: #45403b;
 
   & .oBox {
     position: absolute;
@@ -8,7 +8,7 @@
     left: vwc1(-15);
     width: vwc1(30);
     height: vwc1(30);
-    background: #FF6900;
+    background: #ff6900;
   }
 
   & .oTxt {
@@ -47,7 +47,7 @@
 
 .clamp {
   position: relative;
-  background: #45403B;
+  background: #45403b;
 
   & .oBox {
     position: absolute;
@@ -55,7 +55,7 @@
     left: vwc1(-15);
     width: vwc1(30);
     height: vwc1(30);
-    background: #FF6900;
+    background: #ff6900;
   }
 
   & .oTxt {
@@ -89,7 +89,7 @@
     left: vw1(-15);
     width: vw1(30);
     height: vw1(30);
-    background: #FF6900;
+    background: #ff6900;
   }
 
   & .oTxt {

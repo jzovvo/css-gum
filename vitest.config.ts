@@ -15,10 +15,9 @@ export default defineConfig({
         '*.config.*',
         'test.mjs',
         'src/**/*.test.ts',
-        'src/**/*.spec.ts'
+        'src/**/*.spec.ts',
       ],
-      all: true,
-      clean: true
-    }
-  }
+      clean: true,
+    },
+  },
 })

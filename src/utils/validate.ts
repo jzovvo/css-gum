@@ -1,4 +1,4 @@
-import type {SpaceFlag} from './types'
+import type { SpaceFlag } from './types'
 
 const safeStringify = (value: unknown): string => {
   return typeof value === 'symbol' ? value.toString() : String(value)
@@ -26,9 +26,7 @@ type ValidationConfig<T> = {
   expectedType: string
 }
 
-const createValidator = <T extends readonly ValidationConfig<unknown>[]>(
-  ...configs: T
-) => {
+const createValidator = <T extends readonly ValidationConfig<unknown>[]>(...configs: T) => {
   return (caller: string, ...values: unknown[]) => {
     const results = configs.map((config, index) => ({
       data: config.parse(values[index]),
@@ -36,11 +34,11 @@ const createValidator = <T extends readonly ValidationConfig<unknown>[]>(
       value: values[index],
     }))
 
-    const allSuccess = results.every(r => r.data !== undefined)
+    const allSuccess = results.every((r) => r.data !== undefined)
 
     if (allSuccess) {
       return {
-        data: results.map(r => r.data) as {
+        data: results.map((r) => r.data) as {
           [K in keyof T]: T[K] extends ValidationConfig<infer U> ? U : never
         },
         error: null,
@@ -48,8 +46,11 @@ const createValidator = <T extends readonly ValidationConfig<unknown>[]>(
     }
 
     const errorMessages = results
-      .filter(r => r.data === undefined)
-      .map(r => `${r.config.paramName} expected ${r.config.expectedType}, received ${safeStringify(r.value)} (type: ${typeof r.value})`)
+      .filter((r) => r.data === undefined)
+      .map(
+        (r) =>
+          `${r.config.paramName} expected ${r.config.expectedType}, received ${safeStringify(r.value)} (type: ${typeof r.value})`,
+      )
 
     return {
       data: null,
@@ -80,19 +81,19 @@ const createSingleValidator = <T>(config: ValidationConfig<T>) => {
 }
 
 export const checkViewportParams = createValidator(
-  {parse: parseNumber, paramName: 'pixel', expectedType: 'number'},
-  {parse: parseNumber, paramName: 'designDraft', expectedType: 'number'},
+  { parse: parseNumber, paramName: 'pixel', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'designDraft', expectedType: 'number' },
 )
 
 export const checkPercentParams = createValidator(
-  {parse: parseNumber, paramName: 'child', expectedType: 'number'},
-  {parse: parseNumber, paramName: 'parent', expectedType: 'number'},
+  { parse: parseNumber, paramName: 'child', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'parent', expectedType: 'number' },
 )
 
 export const checkDesignDraftScalingParams = createValidator(
-  {parse: parseNumber, paramName: 'pixel', expectedType: 'number'},
-  {parse: parseNumber, paramName: 'designDraft', expectedType: 'number'},
-  {parse: parseNumber, paramName: 'percent', expectedType: 'number'},
+  { parse: parseNumber, paramName: 'pixel', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'designDraft', expectedType: 'number' },
+  { parse: parseNumber, paramName: 'percent', expectedType: 'number' },
 )
 
 export const checkSpaceFlag = createSingleValidator({

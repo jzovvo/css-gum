@@ -1,8 +1,12 @@
-import {normalizePoints} from '../../utils/point-utils'
-import {Snippets, VSCodeLanguageIdentifier} from '../../utils/types'
-import {DEFAULT} from '../generator-functions/const'
-import {CSS_SNIPPET_SCOPE_SYNTAX_BRACKET, CSS_SNIPPET_SCOPE_SYNTAX_INDENT, DEFAULT_SNIPPET} from './const'
-import {RWD} from './types'
+import { normalizePoints } from '../../utils/point-utils'
+import { Snippets, VSCodeLanguageIdentifier } from '../../utils/types'
+import { DEFAULT } from '../generator-functions/const'
+import {
+  CSS_SNIPPET_SCOPE_SYNTAX_BRACKET,
+  CSS_SNIPPET_SCOPE_SYNTAX_INDENT,
+  DEFAULT_SNIPPET,
+} from './const'
+import { RWD } from './types'
 
 export type PropsGenVSCodeSnippetMediaQuery = {
   firstIndex?: number
@@ -25,8 +29,7 @@ export const genVSCodeSnippetMediaQuery = ({
   const snippetScopeCssBracket: VSCodeLanguageIdentifier[] = []
   const snippetScopeCssIndent: VSCodeLanguageIdentifier[] = []
 
-
-  for(let i = 0; i <= scope.length - 1; i++) {
+  for (let i = 0; i <= scope.length - 1; i++) {
     const id = scope[i]
 
     if (CSS_SNIPPET_SCOPE_SYNTAX_BRACKET.includes(id)) {
@@ -46,23 +49,15 @@ export const genVSCodeSnippetMediaQuery = ({
       const point = normalizedPoints[i] + pointOffset
 
       snippets[`cssBracketMinP${idx}`] = {
-        'prefix': `${snippetPrefixMin}${idx}`,
-        'body': [
-          `@media (width >= ${point}px) {`,
-          '  $1',
-          '}',
-        ],
-        'scope': scopeCssBracketString,
+        prefix: `${snippetPrefixMin}${idx}`,
+        body: [`@media (width >= ${point}px) {`, '  $1', '}'],
+        scope: scopeCssBracketString,
       }
 
       snippets[`cssBracketMaxP${idx}`] = {
-        'prefix': `${snippetPrefixMax}${idx}`,
-        'body': [
-          `@media (width < ${point}px) {`,
-          '  $1',
-          '}',
-        ],
-        'scope': scopeCssBracketString,
+        prefix: `${snippetPrefixMax}${idx}`,
+        body: [`@media (width < ${point}px) {`, '  $1', '}'],
+        scope: scopeCssBracketString,
       }
     }
   }
@@ -75,21 +70,15 @@ export const genVSCodeSnippetMediaQuery = ({
       const point = normalizedPoints[i] + pointOffset
 
       snippets[`cssIndentMinP${idx}`] = {
-        'prefix': `${snippetPrefixMin}${idx}`,
-        'body': [
-          `@media (width >= ${point}px)`,
-          '  $1',
-        ],
-        'scope': scopeCssIndentString,
+        prefix: `${snippetPrefixMin}${idx}`,
+        body: [`@media (width >= ${point}px)`, '  $1'],
+        scope: scopeCssIndentString,
       }
 
       snippets[`cssIndentMaxP${idx}`] = {
-        'prefix': `${snippetPrefixMax}${idx}`,
-        'body': [
-          `@media (width < ${point}px)`,
-          '  $1',
-        ],
-        'scope': scopeCssIndentString,
+        prefix: `${snippetPrefixMax}${idx}`,
+        body: [`@media (width < ${point}px)`, '  $1'],
+        scope: scopeCssIndentString,
       }
     }
   }

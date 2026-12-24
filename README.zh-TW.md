@@ -42,24 +42,24 @@ npm install css-gum
 ## 快速開始
 
 ```typescript
-import { Core } from "css-gum";
+import { Core } from 'css-gum'
 
 // 基本用法
-Core.vw(20, 1440); // '1.39vw'
-Core.vh(30, 1080); // '2.78vh'
+Core.vw(20, 1440) // '1.39vw'
+Core.vh(30, 1080) // '2.78vh'
 
 // viewport 變體
-Core.dvw(20, 1440); // '1.39dvw' - dynamic viewport
-Core.svw(20, 1440); // '1.39svw' - small viewport
+Core.dvw(20, 1440) // '1.39dvw' - dynamic viewport
+Core.svw(20, 1440) // '1.39svw' - small viewport
 
 // 限制和延伸
-Core.vwc(20, 1440); // 'min(20px, 1.39vw)' - 限制最大值
-Core.vwe(20, 1440, 0.8); // 'calc((100vw - 1440px) * 0.8 + 20px)' - 延伸縮放
+Core.vwc(20, 1440) // 'min(20px, 1.39vw)' - 限制最大值
+Core.vwe(20, 1440, 0.8) // 'calc((100vw - 1440px) * 0.8 + 20px)' - 延伸縮放
 
 // 其他工具
-Core.percent(10, 100); // '10%'
-Core.em(24, 16); // '1.5em'
-Core.lh(24, 16); // '1.5'
+Core.percent(10, 100) // '10%'
+Core.em(24, 16) // '1.5em'
+Core.lh(24, 16) // '1.5'
 ```
 
 ## 使用場景範例
@@ -88,20 +88,20 @@ Core.lh(child, parent, space?); // 行高比例
 運算核心，不含參數驗證。
 
 ```typescript
-import { Util } from "css-gum";
+import { Util } from 'css-gum'
 
-const toVw = Util.cssPxToVw(1440);
-toVw(20); // '1.39vw'
+const toVw = Util.cssPxToVw(1440)
+toVw(20) // '1.39vw'
 
-const toVwe = Util.cssPxToVwe(1440)(0.5);
-toVwe(20); // 'calc((100vw - 1440px) * 0.5 + 20px)'
+const toVwe = Util.cssPxToVwe(1440)(0.5)
+toVwe(20) // 'calc((100vw - 1440px) * 0.5 + 20px)'
 
-Util.percent(100)(25); // 25
-Util.pxToVw(1440)(20); // 1.39 - 等同 percent
-Util.pxToVh(1080)(20); // 1.85 - 等同 percent
-Util.cssPercent(100)(25); // '25%'
-Util.cssEm(24, 16); // '1.5em'
-Util.cssLh(24, 16); // '1.5'
+Util.percent(100)(25) // 25
+Util.pxToVw(1440)(20) // 1.39 - 等同 percent
+Util.pxToVh(1080)(20) // 1.85 - 等同 percent
+Util.cssPercent(100)(25) // '25%'
+Util.cssEm(24, 16) // '1.5em'
+Util.cssLh(24, 16) // '1.5'
 
 // 支援所有 viewport 變體：vw/dvw/lvw/svw/vh/dvh/lvh/svh
 // 限制型：cssPxToVwc/cssPxToDvwc/cssPxToVhc/cssPxToDvhc 等
@@ -125,18 +125,18 @@ Util.cssLh(24, 16); // '1.5'
 #### `genFuncsDraftWidth(options)` / `genFuncsDraftHeight(options)`
 
 ```typescript
-import { Gen } from "css-gum";
+import { Gen } from 'css-gum'
 
 const funcs = Gen.genFuncsDraftWidth({
   points: [375, 768, 1440],
-  nameVw: "mobile", // 自訂名稱
-  nameDvw: "", // 跳過 dvw
-  snippetPrefixVw: "m", // 自訂 snippet 前綴
+  nameVw: 'mobile', // 自訂名稱
+  nameDvw: '', // 跳過 dvw
+  snippetPrefixVw: 'm', // 自訂 snippet 前綴
   space: 1, // 預設帶空格
-});
+})
 
-funcs.core.mobile0(20); // '5.33vw ' - 375px breakpoint
-funcs.VSCodeSnippet; // VSCode Snippet 物件
+funcs.core.mobile0(20) // '5.33vw ' - 375px breakpoint
+funcs.VSCodeSnippet // VSCode Snippet 物件
 // 支援所有寬度相關函數的名稱和 snippet 前綴自訂：vw/dvw/lvw/svw、vwc/dvwc/lvwc/svwc、vwe/dvwe/lvwe/svwe
 ```
 
@@ -144,13 +144,13 @@ funcs.VSCodeSnippet; // VSCode Snippet 物件
 
 ```typescript
 const customCore = Gen.genFuncsCore({
-  nameVw: "toVw",
-  namePercent: "toPercent",
-  snippetPrefixVw: "v", // 自訂 snippet 前綴
-  snippetPrefixPercent: "pct", // 自訂 snippet 前綴
+  nameVw: 'toVw',
+  namePercent: 'toPercent',
+  snippetPrefixVw: 'v', // 自訂 snippet 前綴
+  snippetPrefixPercent: 'pct', // 自訂 snippet 前綴
   space: 1, // 預設帶空格
-});
-customCore.VSCodeSnippet; // VSCode Snippet 物件
+})
+customCore.VSCodeSnippet // VSCode Snippet 物件
 // 支援所有核心函數的名稱和 snippet 前綴自訂：
 // viewport: vw/dvw/lvw/svw、vh/dvh/lvh/svh、vwc/vhc系列、vwe/vhe系列
 // 其他: percent、em、lh
@@ -167,19 +167,19 @@ customCore.VSCodeSnippet; // VSCode Snippet 物件
 // import { Config } from "css-gum";
 
 // Node.js 環境 - 包含檔案寫入功能
-import { Config } from "css-gum/node";
+import { Config } from 'css-gum/node'
 
 const config = Config.genTailwindBreakpointConfig({
   points: [375, 768, 1440],
-  prefix: "breakpoint-p", // CSS 變數前綴（預設）
+  prefix: 'breakpoint-p', // CSS 變數前綴（預設）
   firstIndex: 0, // 起始索引（預設）
-  unit: "px", // 單位（預設）
-  wrapper: "theme", // CSS 規則包裝器（預設）
-  order: "asc", // 排序方式（預設）
-});
+  unit: 'px', // 單位（預設）
+  wrapper: 'theme', // CSS 規則包裝器（預設）
+  order: 'asc', // 排序方式（預設）
+})
 
 // writeConfigToFiles - Node.js 環境專用，自動創建目錄、備份檔案
-Config.writeConfigToFiles(config, ["./src/styles/config.css"]);
+Config.writeConfigToFiles(config, ['./src/styles/config.css'])
 ```
 
 ### Snippet Module
@@ -195,15 +195,15 @@ Config.writeConfigToFiles(config, ["./src/styles/config.css"]);
 // import { Gen, Snippet } from "css-gum";
 
 // Node.js 環境 - 包含檔案寫入功能
-import { Gen, Snippet } from "css-gum/node";
+import { Gen, Snippet } from 'css-gum/node'
 
 // 方式 1: 從 Gen 取得
-const funcs = Gen.genFuncsCore();
-Snippet.writeSnippetsToFiles(funcs.VSCodeSnippet, [".vscode/css.code-snippets"]);
+const funcs = Gen.genFuncsCore()
+Snippet.writeSnippetsToFiles(funcs.VSCodeSnippet, ['.vscode/css.code-snippets'])
 
 // 方式 2: 直接生成
-const snippets = Snippet.genVSCodeSnippetCore();
-Snippet.writeSnippetsToFiles(snippets, [".vscode/css.code-snippets"]);
+const snippets = Snippet.genVSCodeSnippetCore()
+Snippet.writeSnippetsToFiles(snippets, ['.vscode/css.code-snippets'])
 
 // writeSnippetsToFiles - Node.js 環境專用
 // 自動合併現有 snippet、創建備份、建立目錄
@@ -225,19 +225,19 @@ Draft 系列參數：`pointsSize` - 生成的 breakpoint 數量
 const pictureSnippets = Snippet.genVSCodeSnippetPicture({
   points: [768, 1024], // 必需：斷點陣列
   pointOffset: -1, // 斷點偏移（預設: 0）
-  snippetPrefixPic: "pic", // snippet 前綴（預設: "pic"）
-});
+  snippetPrefixPic: 'pic', // snippet 前綴（預設: "pic"）
+})
 
 // 媒體查詢 (預設 scope: html, css, sass, scss, less, stylus)
 const mediaSnippets = Snippet.genVSCodeSnippetMediaQuery({
   points: [768, 1024], // 必需：斷點陣列
   firstIndex: 0, // 起始索引（預設: 0）
-  snippetPrefixMin: "min-p", // 最小寬度前綴（預設）
-  snippetPrefixMax: "max-p", // 最大寬度前綴（預設）
+  snippetPrefixMin: 'min-p', // 最小寬度前綴（預設）
+  snippetPrefixMax: 'max-p', // 最大寬度前綴（預設）
   pointOffset: 0, // 斷點偏移（預設）
-  order: "asc", // 排序方式（預設）
-  scope: ["css", "sass"], // 自訂 scope（可選）
-});
+  order: 'asc', // 排序方式（預設）
+  scope: ['css', 'sass'], // 自訂 scope（可選）
+})
 // 生成 bracket (css, scss, less) 和 indent (sass, stylus) 語法
 ```
 
