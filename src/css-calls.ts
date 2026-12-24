@@ -6,8 +6,7 @@ export interface GumOptions {
   names?: Partial<Record<GumName, string>>
 }
 
-/** Takes the words of each comma-separated argument and the property that holds the call. */
-export type CssCall = (args: readonly string[][], property: string) => string | undefined
+export type CssCall = (argumentWords: readonly string[][], property: string) => string | undefined
 
 const colorProperty =
   /color$|^(stroke|fill|--tw-gradient-(from|via|to)|--tw-scrollbar-(thumb|track))$/i
@@ -21,13 +20,12 @@ export const cssCalls = ({ names = {} }: GumOptions = {}) => {
       return undefined
     }
 
-    return (args, property) => {
-      const texts = args.map((words) => words.join(' '))
+    return (argumentWords, property) => {
+      const texts = argumentWords.map((words) => words.join(' '))
       const call = `${written}(${texts.join(', ')})`
-      const conversion = args.some((words) => words.length > 1)
+      const conversion = argumentWords.some((words) => words.length > 1)
         ? { reason: 'separate the arguments with commas' }
-        : // An empty call splits into one empty argument, and it has none
-          formulaOf(name)(texts.join(',') === '' ? [] : texts)
+        : formulaOf(name)(texts.join(',') === '' ? [] : texts)
 
       if ('reason' in conversion) {
         consoleWarn(`${call}: ${conversion.reason}`)

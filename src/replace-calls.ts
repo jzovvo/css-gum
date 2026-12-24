@@ -1,6 +1,5 @@
 import type { CssCall } from './css-calls'
 
-// An unquoted url(), a comment or a string is one token, so nothing inside it looks like a call
 const tokenPattern =
   /url\(\s*(?!["'\s])(?:\\[\s\S]|[^\\)])*\)|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?:\\[\s\S]|[-_\p{L}\p{N}])+|\s+|[\s\S]/giu
 
@@ -62,8 +61,6 @@ export const replaceCalls = (
 
     const css = call(splitArguments(tokens.slice(index + 2, close)), property)
     result += css ?? tokens.slice(index, close + 1).join('')
-    // Old Lightning CSS drops the space after a call, and a later minifier can turn
-    // calc() into values that the browser cannot tell apart, such as 1.5em2em
     if (css !== undefined && /^[^\s,)]/.test(tokens[close + 1] ?? '')) {
       result += ' '
     }

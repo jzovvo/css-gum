@@ -1,4 +1,5 @@
 import postcss from 'postcss'
+import type { Rule } from 'postcss'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as gum from '../src/index'
 import cssGum from '../src/postcss'
@@ -98,6 +99,20 @@ it.each([
     expect(warnings()).toEqual([message])
     warn.mockClear()
   }
+})
+
+it('converts the calls that another plugin adds while the rules are visited', async () => {
+  const generator = {
+    postcssPlugin: 'generator',
+    Rule(rule: Rule) {
+      if (rule.every((node) => node.type !== 'decl' || node.prop !== 'width')) {
+        rule.append({ prop: 'width', value: 'vw(1)' })
+      }
+    },
+  }
+  const result = await postcss([cssGum(), generator]).process('.a {}', { from: undefined })
+
+  expect(result.root.toString()).toContain(`width: ${vw(1)}`)
 })
 
 describe('a call in a property that takes a color', () => {

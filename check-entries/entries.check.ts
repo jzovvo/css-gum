@@ -16,7 +16,6 @@ const namesAndKinds = (value: object): object =>
 
 const entries = [
   { specifier: 'css-gum', source, required: source },
-  // Next.js loads a PostCSS plugin with require() and calls what it gets
   { specifier: 'css-gum/postcss', source: postcssSource, required: postcssSource.default },
 ]
 
