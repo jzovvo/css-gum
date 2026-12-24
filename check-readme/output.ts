@@ -34,7 +34,7 @@ const readCalls = (value: string) => {
     }
   })
   const outsideCalls = replaceCalls(value, (name) => (isName(name) ? () => '' : undefined))
-  return { calls, balanced: !/[()]/.test(outsideCalls) }
+  return { calls, balanced: !/[()]/.test(outsideCalls.replace(/url\([^()]*\)/g, '')) }
 }
 
 const contextOf = (decl: Declaration) => {

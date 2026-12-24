@@ -65,9 +65,9 @@ describe('what counts as a working build', () => {
   })
 
   it('accepts the CSS functions it knows around a call', () => {
-    const value = 'calc((100% - var(--x)) / 2 + vw(300))'
+    const value = 'url(/a.png) calc((100% - var(--x)) / 2 + vw(300))'
     const rule =
-      '.card { width: calc((100% - var(--x)) / 2 + calc(300 * 100vw / var(--gum-draft))) }'
+      '.card { width: url(/a.png) calc((100% - var(--x)) / 2 + calc(300 * 100vw / var(--gum-draft))) }'
 
     expect(
       problemsIn([rule, desktop, phone('375')], valuesInCss(`.card { width: ${value} }`)),
