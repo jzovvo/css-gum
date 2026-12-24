@@ -288,16 +288,16 @@ Look at the terminal first: a mistake in a function prints `[css-gum warn]`, and
 
 v2 is not compatible. Older projects can stay on 1.4.3 (`npm install css-gum@1.4.3`), documented in the [1.4.3 README](https://github.com/jzovvo/css-gum/blob/v1.4.3/README.md).
 
-| 1.x                                                                 | v2                                             |
-| ------------------------------------------------------------------- | ---------------------------------------------- |
-| `postcss-functions` fed with functions from `Gen`                   | The `css-gum/postcss` plugin                   |
-| `vw0(50)`, `vw1(50)`                                                | `vw(50)`, with the mobile one behind `max-p1:` |
-| `vwc0(50)`, `vwc1(50)`                                              | `vwc(50)`                                      |
-| `vw1(20)` paired with `vwe1(20)`                                    | Just `vwe(20)`                                 |
-| `vwe1(20, 0.8)`                                                     | Set `--gum-align: 0.8` and write `vwe(20)`     |
-| `Core.vw(20, 1440)`                                                 | `import { vw } from 'css-gum'`, `vw(20, 1440)` |
-| The `space` argument                                                | Not needed                                     |
-| `Util` functions returning numbers, VSCode snippets, `css-gum/node` | Gone                                           |
+| 1.x                                                                                                  | v2                                             |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `postcss-functions` fed with functions from `Gen`                                                    | The `css-gum/postcss` plugin                   |
+| `vw0(50)`, `vw1(50)`                                                                                 | `vw(50)`, with the mobile one behind `max-p1:` |
+| `vwc0(50)`, `vwc1(50)`                                                                               | `vwc(50)`                                      |
+| `vw1(20)` paired with `vwe1(20)`                                                                     | Just `vwe(20)`                                 |
+| `vwe1(20, 0.8)`                                                                                      | Set `--gum-align: 0.8` and write `vwe(20)`     |
+| `Core.vw(20, 1440)`                                                                                  | `import { vw } from 'css-gum'`, `vw(20, 1440)` |
+| The `space` argument                                                                                 | Not needed                                     |
+| `Util` functions returning numbers, the breakpoint config generator, VSCode snippets, `css-gum/node` | Gone                                           |
 
 Watch out for one thing: a number without a breakpoint. On phones, 1.x `vw1(50)` shrank it by the desktop design; v2 `vw(50)` reads it from the mobile design.
 
