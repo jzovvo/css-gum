@@ -1,6 +1,6 @@
 import { runInNewContext } from 'node:vm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { formulaOf } from '../src/formulas'
+import { formulaOf, gumNames } from '../src/formulas'
 import * as gum from '../src/index'
 
 const viewportCases = ['', 'd', 'l', 's'].flatMap((prefix) =>
@@ -132,6 +132,10 @@ it('exports the 27 functions and nothing else', () => {
   expect(Object.keys(gum).sort()).toEqual(
     [...viewportCases.map(({ name }) => name), 'percent', 'em', 'lh'].sort(),
   )
+})
+
+it('exports every name the plugins replace', () => {
+  expect(Object.keys(gum).sort()).toEqual([...gumNames].sort())
 })
 
 describe('wrong arguments', () => {
