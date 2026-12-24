@@ -1,20 +1,19 @@
 import { readFileSync } from 'node:fs'
 import postcss from 'postcss'
 import type { Rule } from 'postcss'
-import { gumNames } from '../src/formulas'
-import type { GumName } from '../src/formulas'
 
 export const readmes = [
   { file: 'README.md', install: 'How do I install it?', usage: 'How do I…?' },
   { file: 'README.zh-TW.md', install: '怎麼裝？', usage: '我想做○○，怎麼寫？' },
 ]
 
-export const callPattern = new RegExp(`(?<![-\\w])(${gumNames.join('|')})\\(([^()]*)\\)`, 'g')
+// Not the names src knows: a name that src lost would then count as nothing to convert
+const callPattern = /(?<![-\w])(?!(?:calc|clamp|max|min|var)\()([a-z]+)\(([^()]*)\)/g
 
 export interface Written {
   selector: string
   call: string
-  name: GumName
+  name: string
   args: string[]
 }
 
@@ -22,7 +21,7 @@ const callsIn = (text: string, selector: string): Written[] =>
   [...text.matchAll(callPattern)].map(([call, name, args]) => ({
     selector,
     call,
-    name: name as GumName,
+    name,
     args: args.split(','),
   }))
 

@@ -1,8 +1,7 @@
 import { transform } from 'lightningcss'
 import postcss from 'postcss'
 import type { AtRule, Container, Declaration, Document, Rule } from 'postcss'
-import { formulaOf } from '../src/formulas'
-import { callPattern } from './readme'
+import { formulaOf, gumNames } from '../src/formulas'
 import type { Written } from './readme'
 
 const desktopWidth = 1440
@@ -13,6 +12,12 @@ interface Built {
   value: string
   selectors: string[]
   media: string[]
+}
+
+const convertedCss = (name: string, args: string[]) => {
+  const known = gumNames.find((gumName) => gumName === name)
+  const conversion = known && formulaOf(known)(args)
+  return conversion && 'css' in conversion ? conversion.css : undefined
 }
 
 const contextOf = (decl: Declaration) => {
@@ -101,13 +106,13 @@ export const problemsIn = (stylesheets: string[], written: Written[]) => {
 
   const built = declarationsIn(stylesheets)
   const drafts = new Set<string>()
+  const writtenCall = new RegExp(`(?<![-\\w])(${written.map(({ name }) => name).join('|')})\\(`)
   const problems = built
-    .filter(({ value }) => value.match(callPattern))
+    .filter(({ value }) => writtenCall.test(value))
     .map(({ value, selectors }) => `left unconverted in ${selectors.join(', ')}: ${value}`)
 
   for (const { selector, call, name, args } of written) {
-    const conversion = formulaOf(name)(args)
-    const expected = 'css' in conversion ? conversion.css : undefined
+    const expected = convertedCss(name, args)
     const converted =
       expected !== undefined &&
       built.some(
