@@ -8,15 +8,15 @@ const substituteVariables = (css: string, variables: Record<string, number | und
     for (let depth = 1; depth > 0 && end < result.length; end++) {
       depth += result[end] === '(' ? 1 : result[end] === ')' ? -1 : 0
     }
-    const [, name, fallback] = /^var\(\s*(--[\w-]+)\s*(?:,(.*))?\)$/s.exec(
-      result.slice(start, end),
-    )!
-    // The spaces keep the value from gluing to what follows, as in a browser: var(--a)px is not a length.
-    result = `${result.slice(0, start)} ${variables[name] ?? fallback} ${result.slice(end)}`
+    const [name, ...rest] = result.slice(start + 'var('.length, end - 1).split(',')
+    const value = variables[name.trim()] ?? (rest.length > 0 ? rest.join(',') : undefined)
+    result = [result.slice(0, start), value, result.slice(end)].join(' ')
     start = result.lastIndexOf('var(')
   }
   return result
 }
+
+const otherUnitsScreen = 7
 
 const computedText = (
   property: string,
@@ -27,7 +27,7 @@ const computedText = (
   const concrete = substituteVariables(css, variables).replace(
     /(\d*\.?\d+)([dls]?v[wh])\b/g,
     (_, amount: string, unit: string) =>
-      `${(Number(amount) * (unit === viewport?.unit ? viewport.screen : 7)) / 100}px`,
+      `${(Number(amount) * (unit === viewport?.unit ? viewport.screen : otherUnitsScreen)) / 100}px`,
   )
   const rule = transform({
     filename: 'a.css',
@@ -37,8 +37,6 @@ const computedText = (
   return rule.slice(`a{${property}:`.length, -'}'.length)
 }
 
-// What a browser computes for `property: css`, with lightningcss doing the arithmetic.
-// Only the given viewport unit is `screen` big: a formula using another one gets a wrong value.
 export const computedValue = (
   property: string,
   css: string,
@@ -46,7 +44,6 @@ export const computedValue = (
   viewport?: { unit: string; screen: number },
 ) => {
   const value = computedText(property, css, variables, viewport)
-  // A formula with a wrong unit is left as it was, so the whole value must be one number.
   const match = /^(-?\d*\.?\d+)(px|em|%)?$/.exec(value)
   if (!match) {
     throw new Error(`${css} is not computed to a single value: ${value}`)
