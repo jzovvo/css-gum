@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "jsPlugins": [{ "name": "eslint-js", "specifier": "oxlint-plugin-eslint" }],
   "categories": {
     "correctness": "error"
   },
@@ -11,7 +12,8 @@
   "rules": {
     "constructor-super": "error",
     "for-direction": "error",
-    "getter-return": "error",
+    "getter-return": "off",
+    "eslint-js/getter-return": "error",
     "no-async-promise-executor": "error",
     "no-case-declarations": "error",
     "no-class-assign": "error",

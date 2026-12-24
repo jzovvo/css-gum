@@ -17,7 +17,6 @@ export default defineConfig({
         'src/**/*.test.ts',
         'src/**/*.spec.ts',
       ],
-      all: true,
       clean: true,
     },
   },
