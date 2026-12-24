@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { join } from 'node:path'
 
 const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
 
@@ -18,8 +18,14 @@ const inCopy = (command, args) =>
   execFileSync(command, args, { cwd: throwawayCopy, stdio: 'inherit' })
 
 try {
-  const skipped = new Set(['.git', '.claude', 'node_modules', 'dist', 'coverage'])
-  cpSync('.', throwawayCopy, { recursive: true, filter: (path) => !skipped.has(basename(path)) })
+  const notIgnoredByGit = execFileSync(
+    'git',
+    ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    { encoding: 'utf8' },
+  )
+  for (const path of notIgnoredByGit.split('\0').filter((path) => existsSync(path))) {
+    cpSync(path, join(throwawayCopy, path), { recursive: true })
+  }
   inCopy('npm', [
     'install',
     '--no-save',
