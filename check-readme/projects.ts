@@ -14,11 +14,23 @@ const vite = { build: ['vite', 'build'], output: 'dist' }
 const withoutTailwindPostcss = (config: string) =>
   config.replace(/^.*@tailwindcss\/postcss.*\n/m, '')
 
-const htmlPage = (body: string) =>
-  `<!doctype html>\n<link rel="stylesheet" href="/style.css">\n${body}`
+const forTailwindToScan = (html: string) => ({ 'examples.html': html })
 
-const elementFor = (css: string) =>
-  `<div class="${[...css.matchAll(/\.([a-z][\w-]*)/gi)].map(([, name]) => name).join(' ')}"></div>`
+const htmlPage = (head: string, body: string) => `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>css-gum</title>
+    ${head}
+  </head>
+  <body>
+    ${body}
+  </body>
+</html>
+`
+
+const stylesheetPage = htmlPage('<link rel="stylesheet" href="/style.css" />', '')
 
 export const projects: Project[] = [
   {
@@ -34,13 +46,18 @@ export const projects: Project[] = [
           'app/globals.css': readme.tailwindCss(),
           'app/layout.jsx': `import './globals.css'
 export default function Layout({ children }) {
-  return <html><body>{children}</body></html>
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
 }
 `,
           'app/page.jsx': `export default function Page() {
-  return <>${html.replaceAll('class=', 'className=')}</>
+  return <h1>css-gum</h1>
 }
 `,
+          ...forTailwindToScan(html),
         },
         written: valuesInClasses(html),
       }
@@ -59,7 +76,8 @@ export default function Layout({ children }) {
 export default { plugins: [tailwindcss()] }
 `,
           'style.css': readme.tailwindCss(),
-          'index.html': htmlPage(html),
+          'index.html': stylesheetPage,
+          ...forTailwindToScan(html),
         },
         written: valuesInClasses(html),
       }
@@ -78,7 +96,7 @@ export default { plugins: [tailwindcss()] }
 export default { plugins: [vue()] }
 `,
           'style.css': readme.plainCss(),
-          'App.vue': `<template>${elementFor(css)}</template>
+          'App.vue': `<template><h1>css-gum</h1></template>
 <style scoped>
 ${css}</style>
 `,
@@ -87,10 +105,10 @@ import App from './App.vue'
 import './style.css'
 createApp(App).mount('#app')
 `,
-          'index.html': `<!doctype html>
-<div id="app"></div>
-<script type="module" src="/main.js"></script>
-`,
+          'index.html': htmlPage(
+            '',
+            '<div id="app"></div><script type="module" src="/main.js"></script>',
+          ),
         },
         written: valuesInCss(css),
       }
@@ -106,7 +124,7 @@ createApp(App).mount('#app')
         files: {
           'vite.config.js': readme.lightningcssConfig(),
           'style.css': `${readme.plainCss()}${css}`,
-          'index.html': htmlPage(elementFor(css)),
+          'index.html': stylesheetPage,
         },
         written: valuesInCss(css),
       }

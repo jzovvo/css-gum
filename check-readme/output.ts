@@ -61,15 +61,12 @@ const declarationsIn = (stylesheets: string[]) => {
 const comparisons = new Map([
   ['width<', (width: number, limit: number) => width < limit],
   ['width>=', (width: number, limit: number) => width >= limit],
-  ['max-width:', (width: number, limit: number) => width <= limit],
   ['min-width:', (width: number, limit: number) => width >= limit],
 ])
 
 const matches = (query: string, width: number) => {
   const [, not, comparison, limit] =
-    /^(notalland)?\((width<|width>=|max-width:|min-width:)([\d.]+)px\)$/.exec(
-      query.replace(/\s/g, ''),
-    ) ?? []
+    /^(notalland)?\((width<|width>=|min-width:)([\d.]+)px\)$/.exec(query.replace(/\s/g, '')) ?? []
   const compare = comparisons.get(comparison)
   if (!compare) {
     throw new Error(`cannot tell which screens "@media ${query}" matches`)
