@@ -42,9 +42,9 @@ describe('what counts as a working build', () => {
 
   it('finds a call under the escaped class that Tailwind writes for it', () => {
     const rule = '.w-\\[vw\\(300\\)\\] { width: calc(300 * 100vw / var(--gum-draft)) }'
-    const inClass = valuesInClasses('<div class="w-[vw(300)]"></div>')
+    const fromClass = valuesInClasses('<div class="w-[vw(300)]"></div>')
 
-    expect(problemsIn([rule, desktop, phone('375')], inClass)).toEqual([])
+    expect(problemsIn([rule, desktop, phone('375')], fromClass)).toEqual([])
   })
 
   it('finds a converted call among the rest of a value', () => {
