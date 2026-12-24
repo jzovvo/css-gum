@@ -16,7 +16,21 @@ const withoutTailwindPostcss = (config: string) =>
 
 const forTailwindToScan = (html: string) => ({ 'examples.html': html })
 
-const stylesheetPage = '<link rel="stylesheet" href="/style.css">\n'
+const htmlPage = (head: string, body: string) => `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>css-gum</title>
+    ${head}
+  </head>
+  <body>
+    ${body}
+  </body>
+</html>
+`
+
+const stylesheetPage = htmlPage('<link rel="stylesheet" href="/style.css" />', '')
 
 export const projects: Project[] = [
   {
@@ -30,8 +44,18 @@ export const projects: Project[] = [
         files: {
           'postcss.config.mjs': readme.postcssConfig(),
           'app/globals.css': readme.tailwindCss(),
-          'app/layout.js': `import './globals.css'
-export default ({ children }) => children
+          'app/layout.jsx': `import './globals.css'
+export default function Layout({ children }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  )
+}
+`,
+          'app/page.jsx': `export default function Page() {
+  return <h1>css-gum</h1>
+}
 `,
           ...forTailwindToScan(html),
         },
@@ -72,16 +96,19 @@ export default { plugins: [tailwindcss()] }
 export default { plugins: [vue()] }
 `,
           'style.css': readme.plainCss(),
-          'App.vue': `<template></template>
+          'App.vue': `<template><h1>css-gum</h1></template>
 <style scoped>
 ${css}</style>
 `,
           'main.js': `import { createApp } from 'vue'
 import App from './App.vue'
 import './style.css'
-createApp(App).mount(document.body)
+createApp(App).mount('#app')
 `,
-          'index.html': '<script type="module" src="/main.js"></script>\n',
+          'index.html': htmlPage(
+            '',
+            '<div id="app"></div><script type="module" src="/main.js"></script>',
+          ),
         },
         written: callsInCss(css),
       }

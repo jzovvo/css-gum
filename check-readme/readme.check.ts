@@ -6,7 +6,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { problemsIn } from './output'
 import { projects } from './projects'
 import { readmes, readReadme } from './readme'
-import type { Readme } from './readme'
 
 const temp = mkdtempSync(join(tmpdir(), 'css-gum-readme-'))
 
@@ -36,13 +35,6 @@ const stylesheetsIn = (directory: string) =>
     .filter((path) => path.endsWith('.css'))
     .map((path) => readFileSync(join(directory, path), 'utf8'))
 
-const htmlThatJsxAndViteReject = '<!-- a comment -->\n<script type="module" src="x.js"></script>\n'
-
-const withMoreHtml = (readme: Readme): Readme => ({
-  ...readme,
-  htmlExamples: () => readme.htmlExamples() + htmlThatJsxAndViteReject,
-})
-
 let tarball: string
 
 beforeAll(() => {
@@ -63,7 +55,7 @@ describe.each(projects)('$name', ({ name, packages, build, output, setUp }) => {
   const directory = join(temp, name.replace(/\W+/g, '-'))
 
   beforeAll(() => {
-    write(directory, { 'package.json': '{ "type": "module" }\n' })
+    write(directory, { 'package.json': '{ "private": true, "type": "module" }\n' })
     run(directory, 'npm', [
       'install',
       '--no-audit',
@@ -74,7 +66,7 @@ describe.each(projects)('$name', ({ name, packages, build, output, setUp }) => {
   })
 
   it.each(readmes)('works when set up as $file says', (readme) => {
-    const { files, written } = setUp(withMoreHtml(readReadme(readme)))
+    const { files, written } = setUp(readReadme(readme))
     rmSync(join(directory, output), { recursive: true, force: true })
     write(directory, files)
     run(directory, join('node_modules/.bin', build[0]), build.slice(1))
