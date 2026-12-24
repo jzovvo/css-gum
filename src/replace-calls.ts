@@ -1,7 +1,7 @@
 import type { CssCall } from './css-calls'
 
 const tokenPattern =
-  /url\(\s*(?!["'\s])(?:\\[\s\S]|[^\\)])*\)|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?:\\[\s\S]|[-_\p{L}\p{N}])+|\s+|[\s\S]/giu
+  /url\(\s*(?!["'\s])(?:\\.|[^\\)])*\)|\/\*.*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|(?:\\.|[-_\p{L}\p{N}])+|./gisu
 
 const depthChange = (token: string) => (token === '(' ? 1 : token === ')' ? -1 : 0)
 
@@ -62,7 +62,7 @@ export const replaceCalls = (
     const source = tokens.slice(index, close + 1).join('')
     const css = call(source, splitArguments(tokens.slice(index + 2, close)), property)
     result += css ?? source
-    if (css !== undefined && /^[^\s,)]/.test(tokens[close + 1] ?? '')) {
+    if (css !== undefined && /[^\s,)]/.test(tokens[close + 1] ?? '')) {
       result += ' '
     }
     index = close
