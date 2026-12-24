@@ -6,7 +6,8 @@ import { computedValue } from './computed-css'
 const units = ['', 'd', 'l', 's'].flatMap((prefix) =>
   ['w', 'h'].map((side) => ({ unit: `${prefix}v${side}`, side })),
 )
-const viewportNames = units.flatMap(({ unit }) => ['', 'c', 'e'].map((mode) => `${unit}${mode}`))
+const modes = ['', 'c', 'e'] as const
+const viewportNames = units.flatMap(({ unit }) => modes.map((mode) => `${unit}${mode}`))
 
 const call = (name: string, ...args: unknown[]): string =>
   Reflect.apply(Reflect.get(gum, name), undefined, args)
@@ -14,21 +15,28 @@ const call = (name: string, ...args: unknown[]): string =>
 const width = { draft: '--gum-draft', max: '--gum-max', align: '--gum-align' }
 const height = { draft: '--gum-draft-h', max: '--gum-max-h', align: '--gum-align-h' }
 
-const printedUnit = (value: number, unit: string) => (value === 0 && unit !== '%' ? '' : unit)
+const expectValue = (
+  css: string,
+  computed: ReturnType<typeof computedValue>,
+  expected: number,
+  unit: string,
+  digits: number,
+) => {
+  const printedUnit = expected === 0 && unit !== '%' ? '' : unit
+
+  expect(computed.number, css).toBeCloseTo(expected, digits)
+  expect(computed.unit, css).toBe(printedUnit)
+}
 
 interface Settings {
   draft?: number
   max?: number
   align?: number
 }
-type Row = [
-  args: number[],
-  screen: number,
-  settings: Settings,
-  plain: number,
-  capped: number,
-  positioned: number,
-]
+type ValuePerMode<Modes extends readonly unknown[] = typeof modes> = {
+  -readonly [Index in keyof Modes]: number
+}
+type Row = [args: number[], screen: number, settings: Settings, ...expected: ValuePerMode]
 
 const casesBySource: Record<string, Row[]> = {
   'README setup: screen widths, on the 1440 design': [
@@ -110,10 +118,24 @@ describe.each(units)('$unit: plain, capped and positioned', ({ unit, side }) => 
   const [own, other] = side === 'w' ? [width, height] : [height, width]
   const otherSide = { [other.draft]: 111, [other.max]: 222, [other.align]: 3 }
 
+  const expectEachMode = (
+    args: number[],
+    screen: number,
+    variables: Record<string, number | undefined>,
+    expected: ValuePerMode,
+  ) => {
+    modes.forEach((mode, index) => {
+      const css = call(`${unit}${mode}`, ...args)
+      const computed = computedValue('left', css, variables, { unit, screen })
+
+      expectValue(css, computed, expected[index], 'px', 2)
+    })
+  }
+
   it('are invalid with no draft size in CSS or in the call', () => {
     const variables = { ...otherSide, [own.max]: 1920, [own.align]: 1 }
 
-    for (const mode of ['', 'c', 'e']) {
+    for (const mode of modes) {
       const css = call(`${unit}${mode}`, 300)
 
       expect(() => computedValue('left', css, variables, { unit, screen: 2560 }), css).toThrow(
@@ -123,24 +145,13 @@ describe.each(units)('$unit: plain, capped and positioned', ({ unit, side }) => 
   })
 
   it('need no CSS variable when the call gives the draft size', () => {
-    for (const [mode, expected] of [
-      ['', 400],
-      ['c', 300],
-      ['e', 620],
-    ] as const) {
-      const css = call(`${unit}${mode}`, 300, 1920)
-
-      const computed = computedValue('left', css, {}, { unit, screen: 2560 })
-
-      expect(computed.number, css).toBeCloseTo(expected, 2)
-      expect(computed.unit, css).toBe('px')
-    }
+    expectEachMode([300, 1920], 2560, {}, [400, 300, 620])
   })
 
   describe.each(Object.entries(casesBySource))('%s', (_, rows) => {
     it.each(rows)(
       '%j on a %d screen with %j',
-      (args, screen, { draft = 1440, max, align }, plain, capped, positioned) => {
+      (args, screen, { draft = 1440, max, align }, ...expected) => {
         const variables = {
           [own.draft]: draft,
           [own.max]: max,
@@ -148,17 +159,7 @@ describe.each(units)('$unit: plain, capped and positioned', ({ unit, side }) => 
           ...otherSide,
         }
 
-        for (const [mode, expected] of [
-          ['', plain],
-          ['c', capped],
-          ['e', positioned],
-        ] as const) {
-          const css = call(`${unit}${mode}`, ...args)
-          const computed = computedValue('left', css, variables, { unit, screen })
-
-          expect(computed.number, css).toBeCloseTo(expected, 2)
-          expect(computed.unit, css).toBe(printedUnit(expected, 'px'))
-        }
+        expectEachMode(args, screen, variables, expected)
       },
     )
   })
@@ -187,8 +188,7 @@ describe('percent, em and lh', () => {
       const css = call(name, dividend, divisor)
       const computed = computedValue(property, css)
 
-      expect(computed.number, css).toBeCloseTo(expected, 4)
-      expect(computed.unit, css).toBe(printedUnit(expected, unit))
+      expectValue(css, computed, expected, unit, 4)
     }
   })
 })
