@@ -98,7 +98,7 @@ export default config
 
 ## 我想做○○，怎麼寫？
 
-下面的結果都是用上面安裝的設定量的（桌機稿 1440、手機稿 375），有改設定的會寫出來。不用 Tailwind 也一樣，CSS 檔裡直接寫：
+下面的結果都是用上面安裝的設定量的（桌機稿 1440、手機稿 375），有改設定的會寫出來。不用 Tailwind 也一樣，CSS 檔裡直接寫（只有設定裡的 `@variant max-p1` 是 Tailwind 的，換成 `@media (width < 768px) { :root { … } }`）：
 
 ```css
 .card {

@@ -98,7 +98,7 @@ Not on Next.js? Copy an example: [Vue](./examples/vue), [Lightning CSS](./exampl
 
 ## How do I…?
 
-Every result below is measured with the settings from the install steps (desktop design 1440, mobile design 375), unless a change is shown. Without Tailwind it works the same, straight in a CSS file:
+Every result below is measured with the settings from the install steps (desktop design 1440, mobile design 375), unless a change is shown. Without Tailwind it works the same, straight in a CSS file (only the `@variant max-p1` in the settings is Tailwind's; write `@media (width < 768px) { :root { … } }` instead):
 
 ```css
 .card {
