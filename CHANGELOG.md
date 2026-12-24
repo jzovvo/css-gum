@@ -5,6 +5,40 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+css-gum 2.0 is a rewrite. You write the number from the design draft, `w-[vw(300)]`, and the browser picks the draft by viewport width. It is not compatible with 1.x: older projects can stay on 1.4.3. The README has a [1.x to v2 table](./README.md#i-am-on-1x).
+
+### Added
+
+- **PostCSS plugin**: `css-gum/postcss`, for Next.js, Vite, Vue and anything else that runs PostCSS
+- **Lightning CSS visitor**: `css-gum/lightningcss`
+- **Settings as CSS variables** in your global CSS: `--gum-draft` (draft width), `--gum-max` (where the cap stops), `--gum-align` (which side the layout sits on), and the same names ending in `-h` for heights
+- **A cap that can stop wider than the draft**: a 1440 draft can keep growing up to 1920 with `--gum-max: 1920`
+- **Renaming**: both plugins take `{ names: { vw: 'gw' } }`
+
+### Changed
+
+- **BREAKING: one name per function.** `vw0(50)` and `vw1(50)` are both `vw(50)`. The draft comes from `--gum-draft`, which you change at your breakpoints
+- **BREAKING: numbers without a breakpoint follow the mobile draft on phones.** In 1.x, `vw1(50)` kept shrinking from the desktop draft
+- **BREAKING: `vwe` covers every width.** Below the cap it scales like `vw`, so a position needs one class instead of a `vw` and `vwe` pair. The ratio moved from the second argument to `--gum-align`
+- **BREAKING: the functions are named exports.** `Core.vw(20, 1440)` is now `import { vw } from 'css-gum'`
+- **BREAKING: ESM only, Node.js 22.18.0 or later.** `require()` still works. TypeScript projects with `moduleResolution: node10` cannot find the package
+- `percent`, `em` and `lh` return a `calc()`, for example `calc(1 / 4 * 100%)`. The computed value is the same
+- Wrong arguments print `[css-gum warn]` and never fail the build
+
+### Removed
+
+- **BREAKING:** `Core`, `Gen`, `Util`, `Snippet`, `Config` and the `css-gum/node` entry point
+- **BREAKING:** the VS Code snippet, breakpoint file, `<picture>` and media query generators
+- **BREAKING:** the `space` argument, which is no longer needed
+- The `zod` dependency. Installing css-gum adds no other package
+
+### Documentation
+
+- Rewrote both READMEs around what readers ask: what it is, what it is bad at, how to install it, how to write each case
+- New examples for Next.js, Vue and Lightning CSS
+
 ## [1.4.3] - 2026-01-01
 
 ### Changed
