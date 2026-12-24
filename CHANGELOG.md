@@ -37,7 +37,6 @@ css-gum 2.0 is a rewrite. You write the number from the design draft, `w-[vw(300
 ### Documentation
 
 - Rewrote both READMEs around what readers ask: what it is, what it is bad at, how to install it, how to write each case
-- New examples for Next.js, Vue and Lightning CSS
 
 ## [1.4.3] - 2026-01-01
 

@@ -94,7 +94,24 @@ export default config
 }
 ```
 
-Not on Next.js? Copy an example: [Vue](./examples/vue), [Lightning CSS](./examples/lightningcss) (there is a complete [Next.js](./examples/nextjs) one too).
+**On Vite (Vue too)?** Install the same way, then create `postcss.config.mjs` in the project root, next to `vite.config.js`, with the content from step 2. No `@tailwindcss/postcss` in your project (no Tailwind, or Tailwind through `@tailwindcss/vite`)? Delete that line. Vite reads the file by itself.
+
+**Your Vite project already has a PostCSS config?** Do not create a new file; add css-gum to the config you have. Vite reads only one, and skips the others without a warning. Yours may be `postcss.config.*`, `.postcssrc*`, `postcss` in `package.json`, or `css.postcss` in `vite.config.js` (if that is set, nothing else counts). Where `plugins` is an object, add `'css-gum/postcss': {}`. Where it is a list (in `css.postcss` it always is), add it the way the file loads its other plugins: `require('css-gum/postcss')`, or `import cssGum from 'css-gum/postcss'` and then `cssGum()`.
+
+**Vite in Lightning CSS mode?** It does not use `postcss.config.mjs`. Put this in `vite.config.js` instead of step 2:
+
+```js
+import cssGum from 'css-gum/lightningcss'
+
+export default {
+  css: {
+    transformer: 'lightningcss',
+    lightningcss: { visitor: cssGum() },
+  },
+}
+```
+
+With Tailwind, step 3 is the same for both. Without it, set the design width [like this](#how-do-i).
 
 ## How do I…?
 
@@ -260,7 +277,7 @@ vw(300, 1440) // 'calc(300 * 100vw / 1440)'
 
 If a name clashes with something else, rename it in the plugin. With the settings below, you write `gw(300)` in CSS instead of `vw`.
 
-PostCSS (`postcss.config.mjs` on Next.js; in the Vue example, pass `{ names: { vw: 'gw' } }` to `cssGum()` in `vite.config.js`):
+PostCSS (`postcss.config.mjs`):
 
 ```js
 const config = {

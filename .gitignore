@@ -10,6 +10,3 @@ coverage
 .idea
 *.tgz
 .vitest
-.next
-next-env.d.ts
-examples/nextjs/AGENTS.md
