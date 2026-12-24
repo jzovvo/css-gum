@@ -11,4 +11,5 @@ coverage
 *.tgz
 .vitest
 .next
+next-env.d.ts
 **/tailwind/_config.css
