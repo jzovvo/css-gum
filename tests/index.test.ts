@@ -66,6 +66,7 @@ const casesBySource: Record<string, Row[]> = {
     [[300], 1700, { max: 1920 }, 354.167, 354.167, 354.167],
     [[100], 2560, { max: 1920 }, 177.778, 133.333, 453.333],
     [[100], 1300, { draft: 900, max: 1080 }, 144.444, 120, 230],
+    [[300], 1920, { max: 1280 }, 400, 266.667, 586.667],
   ],
   'beyond the README: --gum-align': [
     [[100], 1280, { align: 1 }, 88.889, 88.889, 88.889],
@@ -88,10 +89,55 @@ const casesBySource: Record<string, Row[]> = {
     [[300], 767, { draft: 375 }, 613.6, 300, 496],
     [[100], 767, { draft: 375 }, 204.533, 100, 296],
   ],
+  'beyond the README: negative, zero and decimal numbers with each setting': [
+    [[-9.22, 1000.5], 2560, {}, -23.592, -9.22, 770.53],
+    [[-20, 1920], 1280, {}, -13.333, -13.333, -13.333],
+    [[-20, 1920], 2560, {}, -26.667, -20, 300],
+    [[-20], 1280, { max: 1920 }, -17.778, -17.778, -17.778],
+    [[-20], 2560, { max: 1920 }, -35.556, -26.667, 293.333],
+    [[-20], 1280, { align: 0.2 }, -17.778, -17.778, -17.778],
+    [[-20], 1920, { align: 0.2 }, -26.667, -20, 76],
+    [[-20], 2560, { max: 1920, align: 0.2 }, -35.556, -26.667, 101.333],
+    [[-20, 1920], 2560, { max: 2560, align: 0.2 }, -26.667, -20, 108],
+    [[0, 1920], 2560, {}, 0, 0, 320],
+    [[0], 2560, { max: 1920 }, 0, 0, 320],
+    [[0], 1920, { align: 0.2 }, 0, 0, 96],
+    [[35.5, 1920], 2560, {}, 47.333, 35.5, 355.5],
+    [[35.5], 2560, { max: 1920 }, 63.111, 47.333, 367.333],
+    [[35.5], 1920, { align: 0.2 }, 47.333, 35.5, 131.5],
+  ],
 }
 
 describe.each(units)('$unit: plain, capped and positioned', ({ unit, side }) => {
   const [own, other] = side === 'w' ? [width, height] : [height, width]
+  const otherSide = { [other.draft]: 111, [other.max]: 222, [other.align]: 3 }
+
+  it('are invalid with no draft size in CSS or in the call', () => {
+    const variables = { ...otherSide, [own.max]: 1920, [own.align]: 1 }
+
+    for (const mode of ['', 'c', 'e']) {
+      const css = call(`${unit}${mode}`, 300)
+
+      expect(() => computedValue('left', css, variables, { unit, screen: 2560 }), css).toThrow(
+        'not computed',
+      )
+    }
+  })
+
+  it('need no CSS variable when the call gives the draft size', () => {
+    for (const [mode, expected] of [
+      ['', 400],
+      ['c', 300],
+      ['e', 620],
+    ] as const) {
+      const css = call(`${unit}${mode}`, 300, 1920)
+
+      const computed = computedValue('left', css, {}, { unit, screen: 2560 })
+
+      expect(computed.number, css).toBeCloseTo(expected, 2)
+      expect(computed.unit, css).toBe('px')
+    }
+  })
 
   describe.each(Object.entries(casesBySource))('%s', (_, rows) => {
     it.each(rows)(
@@ -101,9 +147,7 @@ describe.each(units)('$unit: plain, capped and positioned', ({ unit, side }) => 
           [own.draft]: draft,
           [own.max]: max,
           [own.align]: align,
-          [other.draft]: 111,
-          [other.max]: 222,
-          [other.align]: 3,
+          ...otherSide,
         }
 
         for (const [mode, expected] of [
