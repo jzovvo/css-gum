@@ -54,7 +54,7 @@ describe('wrong arguments in JavaScript', () => {
   })
 })
 
-describe('wrong arguments in CSS', () => {
+describe('wrong arguments in CSS, with the PostCSS plugin', () => {
   it.each([
     ['vw(abc)', notFinite('"abc"')],
     ['vw()', needsNumber],
