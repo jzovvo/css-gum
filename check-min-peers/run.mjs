@@ -13,23 +13,23 @@ const minimums = Object.entries(readJson('package.json').peerDependencies).map((
   return { name, version }
 })
 
-// Old versions go into a copy, so the ones installed here stay as the lock file has them
-const copy = mkdtempSync(join(tmpdir(), 'css-gum-min-peers-'))
-const inCopy = (command, args) => execFileSync(command, args, { cwd: copy, stdio: 'inherit' })
+const throwawayCopy = mkdtempSync(join(tmpdir(), 'css-gum-min-peers-'))
+const inCopy = (command, args) =>
+  execFileSync(command, args, { cwd: throwawayCopy, stdio: 'inherit' })
 
 try {
   const skipped = new Set(['.git', '.claude', 'node_modules', 'dist', 'coverage'])
-  cpSync('.', copy, { recursive: true, filter: (path) => !skipped.has(basename(path)) })
+  cpSync('.', throwawayCopy, { recursive: true, filter: (path) => !skipped.has(basename(path)) })
   inCopy('npm', [
     'install',
     '--no-save',
     ...minimums.map(({ name, version }) => `${name}@${version}`),
   ])
   for (const { name } of minimums) {
-    const installed = readJson(join(copy, 'node_modules', name, 'package.json')).version
-    console.log(`Testing with ${name} ${installed}`)
+    const installed = readJson(join(throwawayCopy, 'node_modules', name, 'package.json')).version
+    process.stdout.write(`Testing with ${name} ${installed}\n`)
   }
   inCopy('npm', ['run', 'test:run'])
 } finally {
-  rmSync(copy, { recursive: true, force: true })
+  rmSync(throwawayCopy, { recursive: true, force: true })
 }
