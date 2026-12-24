@@ -18,269 +18,311 @@
   </a>
 </p>
 
----
-
-Make your responsive designs stretch like gum—perfectly elastic across all screen sizes. This toolkit transforms complex viewport calculations into simple, intuitive functions, and automatically generates VSCode Snippets, letting you effortlessly stick to efficient responsive development workflows.
-
 [繁體中文](./README.zh-TW.md)
 
-## Features
+---
 
-- 🖥️ **viewport units**: Support `vw`/`vh`, `dvw`/`dvh`, `lvw`/`lvh`, `svw`/`svh`
-- 🔒 **Clamped units**: Use `vwc`/`vhc` to limit max/min values
-- 📏 **Extended scaling**: Adapt to screens larger than design draft
-- ⚡ **Batch generation**: Batch generate functions for multiple design draft breakpoints
-- 🎯 **VSCode Snippet**: Auto-generate CSS functions, responsive images, media query snippets
-- ⚙️ **Config generation**: Generate Tailwind CSS breakpoint configuration files
+**Measure 300 on the design, write 300.**
 
-## Installation
+```html
+<div class="w-[vw(300)]"></div>
+```
+
+Say the design draft is 1440 wide:
+
+| Screen width | Actual width |
+| ------------ | ------------ |
+| 1280         | 266.67px     |
+| 1440         | 300px        |
+| 1920         | 400px        |
+
+The whole layout stretches and shrinks with the screen, like a piece of gum.
+
+Different number on the mobile design? Put a breakpoint in front (`p1` is the 768px breakpoint you set [during install](#how-do-i-install-it)):
+
+```html
+<div class="w-[vw(300)] max-p1:w-[vw(160)]"></div>
+```
+
+## Is it for me?
+
+It is for sites built from a design draft, where the page should scale with the screen. The downsides first:
+
+- **Text gets too small on small screens.** A 768px tablet showing a 1440 design renders text at 53%: 26px on the design is about 14px.
+- **Text does not grow when you zoom the browser.** Zoom Chrome from 100% to 200% and text written with `vw` looks the same size. W3C lists this as an accessibility [failure, F94](https://www.w3.org/WAI/WCAG22/Techniques/failures/F94) (WCAG 1.4.4).
+
+That comes with proportional scaling itself. If people need to zoom in to read your site, keep body text out of it.
+
+## How do I install it?
+
+Next.js + Tailwind, three steps (Node.js 22.18 or later).
+
+**1. Install**
 
 ```bash
 npm install css-gum
 ```
 
-## Quick Start
+**2. Add the plugin to `postcss.config.mjs`**
 
-```typescript
-import { Core } from 'css-gum'
+```js
+const config = {
+  plugins: {
+    '@tailwindcss/postcss': {},
+    'css-gum/postcss': {},
+  },
+}
 
-// Basic usage
-Core.vw(20, 1440) // '1.39vw'
-Core.vh(30, 1080) // '2.78vh'
-
-// viewport variants
-Core.dvw(20, 1440) // '1.39dvw' - dynamic viewport
-Core.svw(20, 1440) // '1.39svw' - small viewport
-
-// Clamped and extended
-Core.vwc(20, 1440) // 'min(20px, 1.39vw)' - limit max value
-Core.vwe(20, 1440, 0.8) // 'calc((100vw - 1440px) * 0.8 + 20px)' - extended scaling
-
-// Other utilities
-Core.percent(10, 100) // '10%'
-Core.em(24, 16) // '1.5em'
-Core.lh(24, 16) // '1.5'
+export default config
 ```
 
-## Usage Examples
+**3. Tell it how wide the design is, in your global CSS (such as `app/globals.css`)**
 
-### With [PostCSS Functions](https://www.npmjs.com/package/postcss-functions)
+```css
+@import 'tailwindcss';
 
-![Demo](./examples/postcss/_assets/demo.gif)
+@theme {
+  --breakpoint-p1: 768px; /* max-p1: means "narrower than 768px" */
+}
 
-[View full example →](./examples/postcss/postcss-functions/README.zh-TW.md)
+:root {
+  --gum-draft: 1440; /* desktop design width, no unit */
+
+  @variant max-p1 {
+    --gum-draft: 375; /* mobile design width */
+  }
+}
+```
+
+Not on Next.js? Copy an example: [Vue](./examples/vue), [Lightning CSS](./examples/lightningcss) (there is a complete [Next.js](./examples/nextjs) one too).
+
+## How do I…?
+
+Every result below is measured with the settings from the install steps (desktop design 1440, mobile design 375), unless a change is shown. It works without Tailwind too. Only the settings are written differently (split later changes the same way: desktop outside, mobile inside `@media`):
+
+```css
+:root {
+  --gum-draft: 1440;
+}
+
+@media (width < 768px) {
+  :root {
+    --gum-draft: 375;
+  }
+}
+```
+
+Then write straight in a CSS file:
+
+```css
+.card {
+  width: vw(300);
+}
+```
+
+### Use a different number on mobile
+
+```html
+<div class="w-[vw(300)] max-p1:w-[vw(160)]"></div>
+```
+
+160px on a 375 screen, 300px on a 1440 screen. A number without a breakpoint follows the mobile design on phones: with only `w-[vw(300)]`, a 375 screen gets 300px.
+
+### Cap it, so big screens stop growing
+
+```html
+<div class="w-[vwc(300)]"></div>
+```
+
+266.67px at 1280; 300px from 1440 up.
+
+### Grow past the design width, then stop
+
+Say the design is 1440 and a 1920 screen should still be filled edge to edge. Add `--gum-max` to your global CSS:
+
+```css
+:root {
+  --gum-draft: 1440;
+  --gum-max: 1920; /* stop growing here */
+
+  @variant max-p1 {
+    --gum-draft: 375;
+    --gum-max: initial; /* phones do not inherit 1920 */
+  }
+}
+```
+
+The same `w-[vwc(300)]`: 300px at 1440, 400px at both 1920 and 2560.
+
+### Keep things with the layout after it stops growing
+
+Once the layout is capped with `vwc` and centered, anything positioned from the window edge drifts away from it. Use `vwe`:
+
+```html
+<div class="relative">
+  <div class="mx-auto w-[vwc(1440)] max-p1:w-[vwc(375)]">Layout</div>
+  <div class="absolute top-0 left-[vwe(100)]">Sticker</div>
+</div>
+```
+
+| Screen width | The sticker's `left` |
+| ------------ | -------------------- |
+| 1280         | 88.89px              |
+| 1440         | 100px                |
+| 1920         | 340px                |
+| 2560         | 660px                |
+
+Layout not centered? `--gum-align` says how much of the spare room goes to the left: `0` for a left-aligned layout, `1` for right-aligned, and `0.5` (centered) if you leave it out. Set it on `:root` for the whole site, or on one block to change only that block:
+
+```html
+<div class="relative [--gum-align:1]">
+  <div class="ml-auto w-[vwc(1440)] max-p1:w-[vwc(375)]">Right-aligned layout</div>
+  <div class="absolute top-0 left-[vwe(100)]">Sticker</div>
+</div>
+```
+
+At 1920, `left` is 580px.
+
+When you position from the right (`right-[…]`), `--gum-align` still means the room on the _left_, so set 1 minus it on that element. With a layout at `0.8`:
+
+```html
+<div class="relative [--gum-align:0.8]">
+  <div class="absolute top-0 right-[vwe(20)] [--gum-align:0.2]">Sticker</div>
+</div>
+```
+
+At 1920, `right` is 116px.
+
+### Get a real 1px
+
+```html
+<div class="border-[1px]"></div>
+```
+
+`px` is always a real px. css-gum leaves it alone.
+
+### Percentages
+
+```html
+<div class="w-[percent(35.5,77)]"></div>
+```
+
+35.5 out of 77 on the design: in a 770px parent, it is 355px.
+
+### This number comes from another design
+
+Pass that design's width as the second argument:
+
+```html
+<div class="w-[vw(300,1920)]"></div>
+```
+
+225px at 1440, 300px at 1920.
 
 ## API
 
-### Core Module
+| Function                    | What it does                                                                     | Example (design 1440, screen 1920)                 |
+| --------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `vw(n, draft?)`             | Scales with the design                                                           | `vw(300)` → 400px                                  |
+| `vwc(n, draft?)`            | Scales, and stops growing at the stop width                                      | `vwc(300)` → 300px                                 |
+| `vwe(n, draft?)`            | A position: past the stop width it follows the layout                            | `vwe(100)` → 340px                                 |
+| `vh`, `vhc`, `vhe`          | The same three for height, based on the design height                            | `vh(300)` → 360px (design height 900, screen 1080) |
+| `dvw`, `lvw`, `svw` and co. | The `dvw`, `lvw`, `svw` units; height too (`dvh`…), and `c` and `e` can be added | `dvwc(300)` → 300px                                |
+| `percent(a, b)`             | a as a percentage of b                                                           | `percent(35.5,77)` → 46.1%                         |
+| `em(a, b)`                  | a ÷ b in `em`, for letter spacing and such                                       | `em(2,20)` → `0.1em`                               |
+| `lh(a, b)`                  | a ÷ b, for line height                                                           | `lh(39,26)` → `1.5`                                |
 
-```typescript
-Core.vw(pixel, designDraft, space?); // space: 0=no space(default), 1=with space
-Core.vwc(pixel, designDraft, space?); // Clamped: min() or max()
-Core.vwe(pixel, designDraft, percent?, space?); // Extended: calc() expression
-Core.percent(child, parent, space?); // Percentage calculation
-Core.em(child, parent, space?); // em units
-Core.lh(child, parent, space?); // Line height ratio
+With the second argument, `vwc` and `vwe` stop at that design width and ignore `--gum-max`.
+
+Settings are CSS variables without units. Put them on `:root`, inside a breakpoint, or on one block:
+
+| Variable        | Meaning                                                | If you leave it out    |
+| --------------- | ------------------------------------------------------ | ---------------------- |
+| `--gum-draft`   | Design width                                           | The style is invalid   |
+| `--gum-max`     | Stop width                                             | Stops at design width  |
+| `--gum-draft-h` | Design height, only for the `vh` family                | The style is invalid   |
+| `--gum-max-h`   | Stop height                                            | Stops at design height |
+| `--gum-align`   | Share of spare room left of the layout (0 to 1), `vwe` | `0.5`                  |
+| `--gum-align-h` | Share of spare room above the layout, `vhe`            | `0.5`                  |
+
+### In JavaScript
+
+The same functions, returning CSS strings. The page still needs `--gum-draft`.
+
+```js
+import { vw } from 'css-gum'
+
+vw(300) // 'calc(300 * 100vw / var(--gum-draft))'
+vw(300, 1440) // 'calc(300 * 100vw / 1440)'
 ```
 
-### Util Module
+### Renaming
 
-Computational core without parameter validation.
+If a name clashes with something else, rename it in the plugin. With the settings below, you write `gw(300)` in CSS instead of `vw`.
 
-```typescript
-import { Util } from 'css-gum'
+PostCSS (`postcss.config.mjs` on Next.js; in the Vue example, pass `{ names: { vw: 'gw' } }` to `cssGum()` in `vite.config.js`):
 
-const toVw = Util.cssPxToVw(1440)
-toVw(20) // '1.39vw'
+```js
+const config = {
+  plugins: {
+    '@tailwindcss/postcss': {},
+    'css-gum/postcss': { names: { vw: 'gw' } },
+  },
+}
 
-const toVwe = Util.cssPxToVwe(1440)(0.5)
-toVwe(20) // 'calc((100vw - 1440px) * 0.5 + 20px)'
-
-Util.percent(100)(25) // 25
-Util.pxToVw(1440)(20) // 1.39 - equivalent to percent
-Util.pxToVh(1080)(20) // 1.85 - equivalent to percent
-Util.cssPercent(100)(25) // '25%'
-Util.cssEm(24, 16) // '1.5em'
-Util.cssLh(24, 16) // '1.5'
-
-// Supports all viewport variants: vw/dvw/lvw/svw/vh/dvh/lvh/svh
-// Clamped: cssPxToVwc/cssPxToDvwc/cssPxToVhc/cssPxToDvhc etc.
-// Extended: cssPxToVwe/cssPxToDvwe/cssPxToVhe/cssPxToDvhe etc.
+export default config
 ```
 
-### Gen Module
+Lightning CSS (`vite.config.js`):
 
-Batch generate functions for multiple design draft breakpoints.
+```js
+import cssGum from 'css-gum/lightningcss'
 
-#### Common Parameters
-
-- `points` _(required)_ - Design draft value array, ≤0 values are automatically filtered
-- `firstIndex` - Starting index (default: 0)
-- `space` - Default space setting (default: 0, no space)
-- `order` - Sort order: `'asc'` ascending | `'desc'` descending (default: `'asc'`)
-- `scope` - VSCode Snippet applicable file types (default: `['html','css','sass','scss','less','stylus']`)
-- Function name parameters - Custom function names, use empty string `''` to skip that type
-- Snippet prefix parameters - Custom VSCode snippet prefixes, independent of function names (defaults to function name)
-
-#### `genFuncsDraftWidth(options)` / `genFuncsDraftHeight(options)`
-
-```typescript
-import { Gen } from 'css-gum'
-
-const funcs = Gen.genFuncsDraftWidth({
-  points: [375, 768, 1440],
-  nameVw: 'mobile', // Custom name
-  nameDvw: '', // Skip dvw
-  snippetPrefixVw: 'm', // Custom snippet prefix
-  space: 1, // Default with space
-})
-
-funcs.core.mobile0(20) // '5.33vw ' - 375px breakpoint
-funcs.VSCodeSnippet // VSCode Snippet object
-// Supports all width-related function names and snippet prefix customization: vw/dvw/lvw/svw, vwc/dvwc/lvwc/svwc, vwe/dvwe/lvwe/svwe
+export default {
+  css: {
+    transformer: 'lightningcss',
+    lightningcss: { visitor: cssGum({ names: { vw: 'gw' } }) },
+  },
+}
 ```
 
-#### `genFuncsCore(options)`
+## Why is nothing happening?
 
-```typescript
-const customCore = Gen.genFuncsCore({
-  nameVw: 'toVw',
-  namePercent: 'toPercent',
-  snippetPrefixVw: 'v', // Custom snippet prefix
-  snippetPrefixPercent: 'pct', // Custom snippet prefix
-  space: 1, // Default with space
-})
-customCore.VSCodeSnippet // VSCode Snippet object
-// Supports all core function names and snippet prefix customization:
-// viewport: vw/dvw/lvw/svw, vh/dvh/lvh/svh, vwc/vhc series, vwe/vhe series
-// others: percent, em, lh
-```
+Look at the terminal first: a mistake in the arguments prints `[css-gum warn]`, and the page still opens. A misspelled name prints nothing, because css-gum cannot tell whether it is someone else's function.
 
-### Config Module
+**No style at all?** Check that your global CSS has `--gum-draft` (`--gum-draft-h` for `vh`). The build does not fail without it.
 
-Generate Tailwind CSS breakpoint configuration, Node.js environment only.
+**Font size did not change?** You are probably missing `length:`. Tailwind cannot tell whether `text-[vw(26)]` is a size or a color, so tell it: `text-[length:vw(26)]`. The same goes for `border-t-[…]` and friends: `border-t-[length:vw(2)]`.
 
-#### `genTailwindBreakpointConfig(options)`
+**The cap does nothing on phones?** If desktop sets `--gum-max`, clear it for mobile with `--gum-max: initial`.
 
-```typescript
-// Browser environment - generate configuration only
-// import { Config } from "css-gum";
+**Fixed it, but the warning keeps coming?** Tailwind holds on to old classes during development. Restart the dev server.
 
-// Node.js environment - includes file writing functionality
-import { Config } from 'css-gum/node'
+## I am on 1.x
 
-const config = Config.genTailwindBreakpointConfig({
-  points: [375, 768, 1440],
-  prefix: 'breakpoint-p', // CSS variable prefix (default)
-  firstIndex: 0, // Starting index (default)
-  unit: 'px', // Unit (default)
-  wrapper: 'theme', // CSS rule wrapper (default)
-  order: 'asc', // Sort order (default)
-})
+v2 is not compatible. Older projects can stay on 1.4.3 (`npm install css-gum@1.4.3`), documented in the [1.4.3 README](https://github.com/jzovvo/css-gum/blob/v1.4.3/README.md).
 
-// writeConfigToFiles - Node.js environment only, automatically create directories, backup files
-Config.writeConfigToFiles(config, ['./src/styles/config.css'])
-```
+| 1.x                                                                                                  | v2                                             |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `postcss-functions` fed with functions from `Gen`                                                    | The `css-gum/postcss` plugin                   |
+| `vw0(50)`, `vw1(50)`                                                                                 | `vw(50)`, with the mobile one behind `max-p1:` |
+| `vwc0(50)`, `vwc1(50)`                                                                               | `vwc(50)`                                      |
+| `vw1(20)` paired with `vwe1(20)`                                                                     | Just `vwe(20)`                                 |
+| `vwe1(20, 0.8)`                                                                                      | Set `--gum-align: 0.8` and write `vwe(20)`     |
+| `Core.vw(20, 1440)`                                                                                  | `import { vw } from 'css-gum'`, `vw(20, 1440)` |
+| The `space` argument                                                                                 | Not needed                                     |
+| `Util` functions returning numbers, the breakpoint config generator, VSCode snippets, `css-gum/node` | Gone                                           |
 
-### Snippet Module
+Watch out for one thing: a number without a breakpoint. On phones, 1.x `vw1(50)` shrank it by the desktop design; v2 `vw(50)` reads it from the mobile design.
 
-Auto-generate VSCode Snippets, write function is Node.js only.
+## Feedback and support
 
-![](./examples/postcss/_assets/snippet.gif)
-
-#### Basic Usage
-
-```typescript
-// Browser environment - generate Snippet objects only
-// import { Gen, Snippet } from "css-gum";
-
-// Node.js environment - includes file writing functionality
-import { Gen, Snippet } from 'css-gum/node'
-
-// Method 1: Get from Gen
-const funcs = Gen.genFuncsCore()
-Snippet.writeSnippetsToFiles(funcs.VSCodeSnippet, ['.vscode/css.code-snippets'])
-
-// Method 2: Direct generation
-const snippets = Snippet.genVSCodeSnippetCore()
-Snippet.writeSnippetsToFiles(snippets, ['.vscode/css.code-snippets'])
-
-// writeSnippetsToFiles - Node.js environment only
-// Auto-merge existing snippets, create backups, build directories
-```
-
-#### Generation Functions
-
-**Basic Snippets**
-
-- `genVSCodeSnippetCore(options)` - Core function snippets
-- `genVSCodeSnippetDraftWidth/Height(options)` - Breakpoint function snippets
-
-Draft series parameter: `pointsSize` - Number of breakpoints generated
-
-**Responsive Snippets**
-
-```typescript
-// Responsive images (default scope: html, vue, javascriptreact, typescriptreact)
-const pictureSnippets = Snippet.genVSCodeSnippetPicture({
-  points: [768, 1024], // Required: breakpoint array
-  pointOffset: -1, // Breakpoint offset (default: 0)
-  snippetPrefixPic: 'pic', // snippet prefix (default: "pic")
-})
-
-// Media queries (default scope: html, css, sass, scss, less, stylus)
-const mediaSnippets = Snippet.genVSCodeSnippetMediaQuery({
-  points: [768, 1024], // Required: breakpoint array
-  firstIndex: 0, // Starting index (default: 0)
-  snippetPrefixMin: 'min-p', // Min width prefix (default)
-  snippetPrefixMax: 'max-p', // Max width prefix (default)
-  pointOffset: 0, // Breakpoint offset (default)
-  order: 'asc', // Sort order (default)
-  scope: ['css', 'sass'], // Custom scope (optional)
-})
-// Generates bracket (css, scss, less) and indent (sass, stylus) syntax
-```
-
-## Error Handling
-
-- **Core Module** - Includes complete parameter validation
-- **Util Module** - No validation, relies on TypeScript type hints
-- **Gen/Snippet/Config Module** - Includes parameter validation
-
-## Support
-
-If `css-gum` makes your designs stretch like gum with elastic flexibility, consider buying me a coffee ☕
-Your support keeps this project sticky and helps it become even more elastic 🍬
+- Problems: [Issues](https://github.com/jzovvo/css-gum/issues), [Mail](mailto:jzovvo@gmail.com), [Site](https://jzovvo.dev)
+- If it helps you, buy me a coffee:
 
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5A16)](https://ko-fi.com/jzovvo)
 [![Portaly](https://img.shields.io/badge/Portaly-請我吃一頓愛珍食-862983)](https://portaly.cc/jzovvo/support)
 
-## Not Stretching Smoothly?
-
-Is `css-gum` not stretching smoothly in your hands? Or is something getting stuck? Don't worry, let's work together to make it more elastic 🍬
-
-- 🐛 [Issues](https://github.com/jzovvo/css-gum/issues)
-- 📮 [Mail](mailto:jzovvo@gmail.com)
-- 💻 [Site](https://jzovvo.dev)
-
 ## License
 
 MIT © [jzovvo](https://github.com/jzovvo)
-
-## Q&A
-
-### Why do we need the space parameter?
-
-When using Tailwind CSS multi-value syntax, if CSS function return values don't have trailing spaces, the compiled values after build might get concatenated together:
-
-```html
-<!-- ❌ Might become: padding: 1.39vw2.08vw; -->
-<div class="p-[vw(20,1440)_vw(30,1440)]"></div>
-
-<!-- ✅ Using space parameter: padding: 1.39vw 2.08vw; -->
-<div class="p-[vw(20,1440,1)_vw(30,1440)]"></div>
-```
-
-### What is the scope parameter?
-
-The `scope` parameter controls which file types VSCode Snippets trigger in. For details, see [VSCode Snippet Official Documentation](https://code.visualstudio.com/docs/editing/userdefinedsnippets) and [Language Identifiers](https://code.visualstudio.com/docs/languages/identifiers).

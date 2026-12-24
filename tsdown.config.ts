@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsdown'
 
 export default defineConfig({
-  entry: { index: 'src/index.browser.ts', node: 'src/index.node.ts' },
+  entry: { index: 'src/index.ts', postcss: 'src/postcss.ts', lightningcss: 'src/lightningcss.ts' },
   format: 'esm',
   dts: true,
   sourcemap: true,

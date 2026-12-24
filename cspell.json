@@ -15,13 +15,6 @@
     "Dvhe",
     "Lvhe",
     "Svhe",
-    "abap",
-    "bibtex",
-    "dockercompose",
-    "cuda",
-    "haml",
-    "dwidth",
-    "wextend",
     "portaly"
   ],
   "ignorePaths": ["node_modules/**", "dist/**", "coverage/**", ".git/**", "**/*.min.js"],

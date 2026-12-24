@@ -1,10 +1,12 @@
 import { createRequire } from 'node:module'
 import type * as cssGum from 'css-gum'
-import type * as cssGumNode from 'css-gum/node'
+import type * as cssGumLightningcss from 'css-gum/lightningcss'
+import type * as cssGumPostcss from 'css-gum/postcss'
 import { expect, expectTypeOf, it } from 'vitest'
 import manifest from '../package.json'
-import * as browserSource from '../src/index.browser'
-import * as nodeSource from '../src/index.node'
+import * as source from '../src/index'
+import * as lightningcssSource from '../src/lightningcss'
+import * as postcssSource from '../src/postcss'
 
 const namesAndKinds = (value: object): object =>
   Object.fromEntries(
@@ -15,8 +17,13 @@ const namesAndKinds = (value: object): object =>
   )
 
 const entries = [
-  { specifier: 'css-gum', source: browserSource },
-  { specifier: 'css-gum/node', source: nodeSource },
+  { specifier: 'css-gum', source, required: source },
+  { specifier: 'css-gum/postcss', source: postcssSource, required: postcssSource.default },
+  {
+    specifier: 'css-gum/lightningcss',
+    source: lightningcssSource,
+    required: lightningcssSource.default,
+  },
 ]
 
 it('checks every public entry', () => {
@@ -24,9 +31,10 @@ it('checks every public entry', () => {
   expect(new Set(Object.keys(manifest.exports))).toEqual(new Set([...checked, './package.json']))
 })
 
-it.each(entries)('$specifier require() loads what its source exports', ({ specifier, source }) => {
+it.each(entries)('$specifier require() loads what it should', ({ specifier, required }) => {
   const loaded = createRequire(import.meta.url)(specifier)
-  expect(namesAndKinds(loaded)).toEqual(namesAndKinds(source))
+  expect(typeof loaded).toBe(typeof required)
+  expect(namesAndKinds(loaded)).toEqual(namesAndKinds(required))
 })
 
 it.each(entries)(
@@ -37,8 +45,10 @@ it.each(entries)(
 )
 
 it('declares the types of its sources', () => {
-  expectTypeOf<typeof cssGum>().toExtend<typeof browserSource>()
-  expectTypeOf<typeof browserSource>().toExtend<typeof cssGum>()
-  expectTypeOf<typeof cssGumNode>().toExtend<typeof nodeSource>()
-  expectTypeOf<typeof nodeSource>().toExtend<typeof cssGumNode>()
+  expectTypeOf<typeof cssGum>().toExtend<typeof source>()
+  expectTypeOf<typeof source>().toExtend<typeof cssGum>()
+  expectTypeOf<typeof cssGumPostcss>().toExtend<typeof postcssSource>()
+  expectTypeOf<typeof postcssSource>().toExtend<typeof cssGumPostcss>()
+  expectTypeOf<typeof cssGumLightningcss>().toExtend<typeof lightningcssSource>()
+  expectTypeOf<typeof lightningcssSource>().toExtend<typeof cssGumLightningcss>()
 })
