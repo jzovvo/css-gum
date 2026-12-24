@@ -73,6 +73,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:min-peers": "node check-min-peers/run.mjs",
     "fix": "(oxlint --fix --silent && oxfmt || oxfmt) && oxlint",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:run",
     "prepublishOnly": "npm run release:check",
@@ -98,8 +99,8 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "lightningcss": "^1.22.0",
-    "postcss": "^8.0.0"
+    "lightningcss": "^1.31.0",
+    "postcss": "^8.4.6"
   },
   "peerDependenciesMeta": {
     "lightningcss": {

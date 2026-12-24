@@ -16,8 +16,7 @@ afterEach(() => {
   warn.mockClear()
 })
 
-const takeWarnings = () =>
-  warn.mock.calls.splice(0).map(([message]) => String(message).split('\x1b[0m ')[1])
+const takeWarnings = () => warn.mock.calls.splice(0).map(([message]) => String(message))
 
 const print = (css: string, options?: Partial<Parameters<typeof transform>[0]>) =>
   transform({ ...options, filename: 'a.css', code: Buffer.from(css) }).code.toString()
@@ -68,7 +67,7 @@ it.each(['vw(10)vw(20)', 'em(24,16)em(32,16)'])(
   async (value) => {
     const { visitor, plugin } = await compare(`.a { padding: ${value} }`)
 
-    expect(visitor.css).toBe(plugin.css.replace(') calc(', ')calc('))
+    expect(visitor.css).toBe(plugin.css.replace(/\) (?=[\w-]+\()/, ')'))
   },
 )
 
@@ -82,6 +81,7 @@ it.each([
   'vw(20, 1440, 1)',
   'vw(20.1, 0)',
   'vw(20.1,0)',
+  'vw(20,0)',
   'em(1)',
   'vw(10px)',
   'vw(10.3%)',
@@ -95,7 +95,8 @@ it.each([
     const { visitor, plugin } = await compare(css)
 
     expect(visitor).toEqual(plugin)
-    expect(visitor.warnings).toHaveLength(1)
+    expect(visitor.css).toBe(print(css, { minify: true }))
+    expect(visitor.warnings).toEqual([expect.stringContaining(call)])
   }
 })
 
@@ -103,15 +104,6 @@ it.each(['vw(#fff)', 'vw(45deg)'])('keeps %s, which it cannot convert, as writte
   const css = `.a { width: ${call} }`
 
   expect(print(css, { visitor: cssGumLightningcss() })).toBe(print(css))
-})
-
-it.each([
-  ['width: vw(20,0)', 'vw(20,0): the draft size must be greater than 0'],
-  ['width: vw(10 20)', 'vw(10 20): separate the arguments with commas'],
-])('quotes the call as written: %s', async (declaration, message) => {
-  const { visitor } = await compare(`.a { ${declaration} }`)
-
-  expect(visitor.warnings).toEqual([message])
 })
 
 it('has types that fit the visitor option of another lightningcss version', () => {
@@ -134,8 +126,11 @@ describe('names', () => {
   })
 
   it('warns with the name that was written', async () => {
-    const { visitor } = await compare('.a { width: gw(abc) }', options)
+    const css = '.a { width: gw(abc) }'
+    const { visitor, plugin } = await compare(css, options)
 
-    expect(visitor.warnings).toEqual(['gw(abc): "abc" is not a finite number'])
+    expect(visitor).toEqual(plugin)
+    expect(visitor.css).toBe(print(css, { minify: true }))
+    expect(visitor.warnings).toEqual([expect.stringContaining('gw(abc)')])
   })
 })

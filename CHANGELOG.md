@@ -11,8 +11,8 @@ css-gum 2.0 is a rewrite. You write the number from the design draft, `w-[vw(300
 
 ### Added
 
-- **PostCSS plugin**: `css-gum/postcss`, for Next.js, Vite, Vue and anything else that runs PostCSS
-- **Lightning CSS visitor**: `css-gum/lightningcss`
+- **PostCSS plugin**: `css-gum/postcss`, for Next.js, Vite, Vue and anything else that runs PostCSS. It needs postcss 8.4.6 or later
+- **Lightning CSS visitor**: `css-gum/lightningcss`. It needs lightningcss 1.31.0 or later
 - **Settings as CSS variables** in your global CSS: `--gum-draft` (draft width), `--gum-max` (where the cap stops), `--gum-align` (which side the layout sits on), and the same names ending in `-h` for heights
 - **A cap that can stop wider than the draft**: a 1440 draft can keep growing up to 1920 with `--gum-max: 1920`
 - **Renaming**: both plugins take `{ names: { vw: 'gw' } }`
