@@ -25,7 +25,7 @@ npm run dev
 - 在 `postcss.config.ts` 中設定 css-gum 函數：
 
 ```ts
-import { Gen } from "css-gum";
+import { Gen } from "css-gum/node";
 import type { Config } from "postcss-load-config";
 
 export default {
@@ -64,7 +64,7 @@ export default {
 #### 在 Tailwind CSS 中使用
 
 ```html
-<div class="text-[length:vw2(100)] max-[768px]:text-[length:vw1(100)]">TEXT</div>
+<div class="text-[length:vw1(100)] max-[768px]:text-[length:vw0(100)]">TEXT</div>
 ```
 
 #### 在 CSS 中使用
@@ -90,7 +90,7 @@ export default {
 - 可以使用 `Snippet.writeSnippetsToFiles` 將所有 Snippet 配置寫入到指定的檔案中
 
 ```ts
-import { Gen, Snippet } from "css-gum";
+import { Gen, Snippet } from "css-gum/node";
 import { join } from "path";
 
 const draftWidthPoints = [375, 1440];
@@ -114,7 +114,7 @@ Snippet.writeSnippetsToFiles(
 目前提供寫入 `tailwindcss` 配置文件的功能，流程跟 Snippet 差不多。
 
 ```js
-import { Config } from "css-gum";
+import { Config } from "css-gum/node";
 import { join } from "path";
 
 const mediaQueryPoints = [375, 768, 1440];

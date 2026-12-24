@@ -109,6 +109,7 @@ export default [
       'test.mjs',
       '.eslintrc.json',
       '**/.next/**',
+      '**/next-env.d.ts',
     ]
   }
 ]
