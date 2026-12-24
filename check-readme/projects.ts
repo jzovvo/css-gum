@@ -14,11 +14,11 @@ const vite = { build: ['vite', 'build'], output: 'dist' }
 const withoutTailwindPostcss = (config: string) =>
   config.replace(/^.*@tailwindcss\/postcss.*\n/m, '')
 
-const htmlPage = (body: string) =>
-  `<!doctype html>\n<link rel="stylesheet" href="/style.css">\n${body}`
+// Tailwind finds classes in any file of the project. Left out of the pages, the README's HTML
+// is never parsed by Next.js or Vite, which would hold it to more than being HTML
+const forTailwindToScan = (html: string) => ({ 'examples.html': html })
 
-const elementFor = (css: string) =>
-  `<div class="${[...css.matchAll(/\.([a-z][\w-]*)/gi)].map(([, name]) => name).join(' ')}"></div>`
+const stylesheetPage = '<link rel="stylesheet" href="/style.css">\n'
 
 export const projects: Project[] = [
   {
@@ -32,15 +32,11 @@ export const projects: Project[] = [
         files: {
           'postcss.config.mjs': readme.postcssConfig(),
           'app/globals.css': readme.tailwindCss(),
-          'app/layout.jsx': `import './globals.css'
-export default function Layout({ children }) {
-  return <html><body>{children}</body></html>
-}
+          // No page of our own: Next.js always builds a 404 page, and that uses this layout
+          'app/layout.js': `import './globals.css'
+export default ({ children }) => children
 `,
-          'app/page.jsx': `export default function Page() {
-  return <>${html.replaceAll('class=', 'className=')}</>
-}
-`,
+          ...forTailwindToScan(html),
         },
         written: callsInClasses(html),
       }
@@ -59,7 +55,8 @@ export default function Layout({ children }) {
 export default { plugins: [tailwindcss()] }
 `,
           'style.css': readme.tailwindCss(),
-          'index.html': htmlPage(html),
+          'index.html': stylesheetPage,
+          ...forTailwindToScan(html),
         },
         written: callsInClasses(html),
       }
@@ -78,19 +75,16 @@ export default { plugins: [tailwindcss()] }
 export default { plugins: [vue()] }
 `,
           'style.css': readme.plainCss(),
-          'App.vue': `<template>${elementFor(css)}</template>
+          'App.vue': `<template></template>
 <style scoped>
 ${css}</style>
 `,
           'main.js': `import { createApp } from 'vue'
 import App from './App.vue'
 import './style.css'
-createApp(App).mount('#app')
+createApp(App).mount(document.body)
 `,
-          'index.html': `<!doctype html>
-<div id="app"></div>
-<script type="module" src="/main.js"></script>
-`,
+          'index.html': '<script type="module" src="/main.js"></script>\n',
         },
         written: callsInCss(css),
       }
@@ -106,7 +100,7 @@ createApp(App).mount('#app')
         files: {
           'vite.config.js': readme.lightningcssConfig(),
           'style.css': `${readme.plainCss()}${css}`,
-          'index.html': htmlPage(elementFor(css)),
+          'index.html': stylesheetPage,
         },
         written: callsInCss(css),
       }

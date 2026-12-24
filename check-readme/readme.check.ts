@@ -55,7 +55,7 @@ describe.each(projects)('$name', ({ name, packages, build, output, setUp }) => {
   const directory = join(temp, name.replace(/\W+/g, '-'))
 
   beforeAll(() => {
-    write(directory, { 'package.json': '{ "private": true, "type": "module" }\n' })
+    write(directory, { 'package.json': '{ "type": "module" }\n' })
     run(directory, 'npm', [
       'install',
       '--no-audit',
