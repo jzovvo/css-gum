@@ -21,9 +21,12 @@ jobs:
         uses: actions/setup-node@v7
         with:
           # Staged publishing needs npm 11.15.0 or later; Node 24.23.0 ships 11.21.3
+          # https://docs.npmjs.com/staged-publishing
+          # https://nodejs.org/dist/index.json
           node-version: '^24.23.0'
           registry-url: 'https://registry.npmjs.org'
           # Never build a release from a cache
+          # https://docs.npmjs.com/trusted-publishers
           package-manager-cache: false
 
       - name: Install dependencies
@@ -32,8 +35,6 @@ jobs:
       - name: Run full test suite
         run: npm run release:check
 
-      # Authenticates through Trusted Publishing (id-token), and the version stays
-      # private until a maintainer approves it on npm
       - name: Stage on npm
         run: npm stage publish
 

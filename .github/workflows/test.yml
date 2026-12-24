@@ -13,8 +13,13 @@ jobs:
 
     strategy:
       matrix:
-        # 22.18.0 是 package.json 的 engines.node 宣稱的最低版本
         node-version: ['22.18.0', '22', '24', '26']
+        # If the list above drops this version, the entry below still runs it as an
+        # extra job instead of failing, so change it here too
+        # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/run-job-variations
+        include:
+          - node-version: '24'
+            coverage: true
 
     steps:
       - name: Checkout code
@@ -36,11 +41,11 @@ jobs:
         run: npm run build
 
       - name: Collect coverage
-        if: matrix.node-version == '24'
+        if: matrix.coverage
         run: npm run test:coverage
 
       - name: Upload results to Codecov
-        if: matrix.node-version == '24'
+        if: matrix.coverage
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -49,7 +54,7 @@ jobs:
           slug: jzovvo/css-gum
 
       - name: Upload coverage reports
-        if: matrix.node-version == '24'
+        if: matrix.coverage
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
