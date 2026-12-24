@@ -107,6 +107,7 @@ it.each([
   ['vw(10,)', 'vw(10, ): "" is not a finite number'],
   ['vw(10 20)', 'vw(10 20): separate the arguments with commas'],
   ['vw(10/**/20)', 'vw(10 20): separate the arguments with commas'],
+  ['vw(10/2)', 'vw(10/2): "10/2" is not a finite number'],
   ['vw(20, 1440, 1)', 'vw(20, 1440, 1): takes at most 2 arguments'],
   ['vw(20, 0)', 'vw(20, 0): the draft size must be greater than 0'],
   ['em(1)', 'em(1): needs 2 numbers'],
