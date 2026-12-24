@@ -1,8 +1,14 @@
-import type { Declaration, Visitor } from 'lightningcss'
+import type { Declaration, Function as LightningFunction } from 'lightningcss'
 import { cssCalls } from './css-calls'
 import type { GumOptions } from './css-calls'
 import { replaceCalls } from './replace-calls'
 import { tokenText } from './token-text'
+
+interface GumVisitor {
+  Declaration(declaration: object): void
+  DeclarationExit(): void
+  Function(call: object): { raw: string } | undefined
+}
 
 const propertyOfTokens = (declaration: Declaration) => {
   if (declaration.property === 'unparsed') {
@@ -11,18 +17,18 @@ const propertyOfTokens = (declaration: Declaration) => {
   return declaration.property === 'custom' ? declaration.value.name : ''
 }
 
-const cssGum = (options?: GumOptions): Visitor<never> => {
+const cssGum = (options?: GumOptions): GumVisitor => {
   const find = cssCalls(options)
   let property = ''
 
   return {
-    Declaration(declaration) {
+    Declaration(declaration: Declaration) {
       property = propertyOfTokens(declaration)
     },
     DeclarationExit() {
       property = ''
     },
-    Function(call) {
+    Function(call: LightningFunction) {
       if (!find(call.name)) {
         return undefined
       }

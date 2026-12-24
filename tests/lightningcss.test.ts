@@ -1,6 +1,6 @@
 import { transform } from 'lightningcss'
 import postcss from 'postcss'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import type { GumOptions } from '../src/css-calls'
 import { gumNames } from '../src/formulas'
 import cssGumLightningcss from '../src/lightningcss'
@@ -118,6 +118,15 @@ it('does not take the property of an earlier declaration for a descriptor', asyn
   )
 
   expect(visitor.warnings).toEqual(['vw(1): "color" takes a color, is "length:" missing?'])
+})
+
+it('has types that fit the visitor option of another lightningcss version', () => {
+  interface OtherVersionVisitor {
+    Declaration?: (declaration: { property: 'added-later' }) => void
+    Function?: (call: { name: string; arguments: 'changed-later'[] }) => void | { raw: string }
+  }
+
+  expectTypeOf(cssGumLightningcss()).toExtend<OtherVersionVisitor>()
 })
 
 describe('names', () => {
