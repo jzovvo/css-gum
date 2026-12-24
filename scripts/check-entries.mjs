@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const root = join(import.meta.dirname, '..')
-const { name, exports } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+const { name, exports } = manifest
 const sources = {
   '.': 'src/index.browser.ts',
   './node': 'src/index.node.ts',
@@ -66,11 +67,13 @@ function typeCheck(dir, config, files) {
 }
 
 function installPublishedFiles(dir) {
-  const [{ files }] = JSON.parse(
-    execSync('npm pack --dry-run --json --ignore-scripts', { cwd: root, encoding: 'utf8' }),
-  )
+  const stage = join(dir, 'stage')
+  cpSync(join(root, 'dist'), join(stage, 'dist'), { recursive: true })
+  writeFileSync(join(stage, 'package.json'), JSON.stringify({ ...manifest, scripts: {} }))
+  const report = JSON.parse(execSync('npm pack --dry-run --json', { cwd: stage, encoding: 'utf8' }))
+  const [{ files }] = Object.values(report)
   for (const { path } of files) {
-    cpSync(join(root, path), join(dir, 'node_modules', name, path))
+    cpSync(join(stage, path), join(dir, 'node_modules', name, path))
   }
 }
 
