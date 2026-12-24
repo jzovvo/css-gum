@@ -17,7 +17,7 @@ export const gumNames: readonly GumName[] = [
   ...ratioNames,
 ]
 
-export type Conversion = { css: string } | { reason: string }
+type Conversion = { css: string } | { reason: string }
 export type Formula = (args: readonly unknown[]) => Conversion
 
 export const describeArgument = (arg: unknown) => {
