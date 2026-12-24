@@ -1,0 +1,17 @@
+{
+  "name": "css-gum-example-lightningcss",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "css-gum": "file:../.."
+  },
+  "devDependencies": {
+    "lightningcss": "^1.33.0",
+    "vite": "^8.4.6"
+  }
+}
