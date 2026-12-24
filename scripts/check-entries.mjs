@@ -160,10 +160,10 @@ try {
   install(dir)
   const loaded = await loadEntries(dir, fail)
   if (!matchesSources(dir, loaded)) {
-    fail('loaded entries differ from their sources')
+    fail('type check of loaded exports against the sources failed, see errors above')
   }
   if (!matchesDeclarations(dir, loaded)) {
-    fail('loaded entries differ from their type declarations')
+    fail('type check of loaded exports against the type declarations failed, see errors above')
   }
   if (failed) {
     process.exitCode = 1
