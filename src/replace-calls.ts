@@ -1,7 +1,7 @@
 import type { CssCall } from './css-calls'
 
 const tokenPattern =
-  /url\(\s*(?!["'\s])(?:\\[\s\S]|[^\\)])*\)|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?:\\[\s\S]|[-_\p{L}\p{N}])+|\s+|[\s\S]/giu
+  /url\(\s*(?!["'\s])(?:\\[\s\S]|[^\\)])*\)|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|(?:\\[\s\S]|[-_\p{L}\p{N}])+|[\s\S]/giu
 
 const depthChange = (token: string) => (token === '(' ? 1 : token === ')' ? -1 : 0)
 

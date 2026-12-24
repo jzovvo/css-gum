@@ -45,6 +45,8 @@ it.each([
   '@keyframes k { from { width: vw(1) } }',
   '@font-face { font-family: x; size-adjust: percent(1, 2) }',
   '.a { content: "vw(300)"; background: url("vw(300).png"); width: minmax(vwx(1), my-vw(2)) }',
+  '.a { background: linear-gradient(red vw(10), #00f8 vw(20)) }',
+  '.a { filter: drop-shadow(0 vw(1) vw(2) rgb(0 0 0 / 50%)); width: min(vw(1), env(x, 3px), 20px) }',
 ])('gives the same CSS as the PostCSS plugin: %s', async (css) => {
   const { visitor, plugin } = await compare(css)
 

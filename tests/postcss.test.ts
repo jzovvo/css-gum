@@ -1,5 +1,5 @@
 import postcss from 'postcss'
-import type { Rule } from 'postcss'
+import type { Root, Rule } from 'postcss'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as gum from '../src/index'
 import cssGum from '../src/postcss'
@@ -38,6 +38,11 @@ it.each([
     '@media (width < 768px) { .w-\\[vw\\(1\\)\\] { --x: dvhe( 100 ); &:hover { top: percent(1,3) !important } } }',
     `@media (width < 768px) { .w-\\[vw\\(1\\)\\] { --x: ${dvhe(100)}; &:hover { top: ${percent(1, 3)} !important } } }`,
   ],
+  [
+    'a list without spaces',
+    '.a { transition-duration: vw(1),vw(2) }',
+    `.a { transition-duration: ${vw(1)},${vw(2)} }`,
+  ],
 ])('converts the calls in %s', async (_, css, expected) => {
   expect(await convert(css)).toBe(expected)
   expect(warn).not.toHaveBeenCalled()
@@ -63,20 +68,36 @@ it.each([
   'content: "vw(300)"',
   "content: 'it\\'s vw(300)'",
   'background: url(vw(300).png)',
-  'background: URL( /a/*vw(300)*/b.png )',
+  'background: URL(vw(300).png)',
+  'background: url( vw(300).png )',
+  'background: url(a\\)vw(1).png)',
   'background: url("vw(300).png")',
+  'background: url("a)vw(1)")',
+  "background: url('a)vw(1)')",
+  'background: url( "a)vw(1)" )',
+  'content: "a\\"vw(1)"',
+  'content: "a\\\nvw(1)"',
+  "content: 'a\\\nvw(1)'",
   'width: 1px /* vw(300) */',
+  'width: 1px /*\nvw(300)\n*/',
   'width: vw (300)',
+  'width: a\\ vw(1) my_vw(1) a2vw(1) évw(1)',
+  '--x:',
 ])('leaves what is not a css-gum call alone: %s', async (declaration) => {
   expect(await convert(`.a { ${declaration} }`)).toBe(`.a { ${declaration} }`)
   expect(warn).not.toHaveBeenCalled()
 })
 
-it('still converts a call after a url or a string', async () => {
-  expect(await convert('.a { background: url(a/*b.png) "(" vw(1) }')).toBe(
-    `.a { background: url(a/*b.png) "(" ${vw(1)} }`,
-  )
-})
+it.each(['url(a/*b.png) "("', 'url(a)', '"a"', "'a'", '/* a */'])(
+  'still converts a call that follows %s',
+  async (before) => {
+    const rest = 'min(1px) "b" \'b\' /* b */'
+
+    expect(await convert(`.a { x: ${before} vw(1) ${rest} }`)).toBe(
+      `.a { x: ${before} ${vw(1)} ${rest} }`,
+    )
+  },
+)
 
 it.each([
   ['vw(abc)', 'vw(abc): "abc" is not a finite number'],
@@ -89,6 +110,7 @@ it.each([
   ['em(1)', 'em(1): needs 2 numbers'],
   ['vw(var(--a, 1))', 'vw(var(--a, 1)): "var(--a, 1)" is not a finite number'],
   ['vw(vw(1))', 'vw(vw(1)): "vw(1)" is not a finite number'],
+  ['vw(abc)cover', 'vw(abc): "abc" is not a finite number'],
 ])('leaves %s as written and warns once', async (call, message) => {
   for (const property of ['width', 'color']) {
     const css = `.a { ${property}: ${call} }`
@@ -113,6 +135,26 @@ it('converts the calls that another plugin adds while the rules are visited', as
   const result = await postcss([cssGum(), generator]).process('.a {}', { from: undefined })
 
   expect(result.root.toString()).toContain(`width: ${vw(1)}`)
+})
+
+it.each([
+  ['a call that is never closed', 'vw(1'],
+  ['a double-quoted string that is never closed', `"${'\\a'.repeat(30)}`],
+  ['a single-quoted string that is never closed', `'${'\\a'.repeat(30)}`],
+  ['a url() that is never closed', `url(${'\\a'.repeat(30)}`],
+])('returns %s from another plugin as it is, without hanging', async (_, value) => {
+  vi.mocked(console.warn).mockImplementation(() => {
+    throw new Error('nothing here is a call to warn about')
+  })
+  const generator = {
+    postcssPlugin: 'generator',
+    Once(root: Root) {
+      root.append({ selector: '.a', nodes: [postcss.decl({ prop: 'width', value })] })
+    },
+  }
+  const result = await postcss([generator, cssGum()]).process('', { from: undefined })
+
+  expect(result.root.toString()).toContain(`width: ${value}`)
 })
 
 describe('a call in a property that takes a color', () => {
