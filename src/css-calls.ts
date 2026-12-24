@@ -6,7 +6,11 @@ export interface GumOptions {
   names?: Partial<Record<GumName, string>>
 }
 
-export type CssCall = (argumentWords: readonly string[][], property: string) => string | undefined
+export type CssCall = (
+  source: string,
+  argumentWords: readonly string[][],
+  property: string,
+) => string | undefined
 
 const colorProperty =
   /color$|^(stroke|fill|--tw-gradient-(from|via|to)|--tw-scrollbar-(thumb|track))$/i
@@ -20,20 +24,19 @@ export const cssCalls = ({ names = {} }: GumOptions = {}) => {
       return undefined
     }
 
-    return (argumentWords, property) => {
+    return (source, argumentWords, property) => {
       const texts = argumentWords.map((words) => words.join(' '))
-      const call = `${written}(${texts.join(', ')})`
       const conversion = argumentWords.some((words) => words.length > 1)
         ? { reason: 'separate the arguments with commas' }
         : formulaOf(name)(texts.join(',') === '' ? [] : texts)
 
       if ('reason' in conversion) {
-        consoleWarn(`${call}: ${conversion.reason}`)
+        consoleWarn(`${source}: ${conversion.reason}`)
         return undefined
       }
 
       if (colorProperty.test(property)) {
-        consoleWarn(`${call}: "${property}" takes a color, is "length:" missing?`)
+        consoleWarn(`${source}: "${property}" takes a color, is "length:" missing?`)
       }
       return conversion.css
     }

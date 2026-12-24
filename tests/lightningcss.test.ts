@@ -77,6 +77,8 @@ it.each([
   'vw(10+5)',
   'vw(20, 1440, 1)',
   'vw(20.1, 0)',
+  'vw(20.1,0)',
+  'vw(10,/* a */abc)',
   'em(1)',
   'vw(10px)',
   'vw(10.3%)',
@@ -110,6 +112,16 @@ it.each([
   const { visitor, plugin } = await compare(`.a { ${property}: vw(1.5) }`)
 
   expect(visitor).toEqual(plugin)
+})
+
+it.each([
+  ['width: vw(20,0)', 'vw(20,0): the draft size must be greater than 0'],
+  ['width: vw(10 20)', 'vw(10 20): separate the arguments with commas'],
+  ['color: percent(1,3)', 'percent(1,3): "color" takes a color, is "length:" missing?'],
+])('quotes the call as written: %s', async (declaration, message) => {
+  const { visitor } = await compare(`.a { ${declaration} }`)
+
+  expect(visitor.warnings).toEqual([message])
 })
 
 it('does not take the property of an earlier declaration for a descriptor', async () => {
