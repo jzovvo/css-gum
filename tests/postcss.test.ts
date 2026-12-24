@@ -141,10 +141,13 @@ it.each([
 })
 
 it('converts the calls that another plugin adds while the rules are visited', async () => {
+  let added = false
   const generator = {
     postcssPlugin: 'generator',
     Rule(rule: Rule) {
-      if (rule.every((node) => node.type !== 'decl' || node.prop !== 'width')) {
+      // postcss 8.0.0 calls this forever if the guard goes by what the rule holds
+      if (!added) {
+        added = true
         rule.append({ prop: 'width', value: 'vw(1)' })
       }
     },
