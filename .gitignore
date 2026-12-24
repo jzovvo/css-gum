@@ -12,4 +12,5 @@ coverage
 .vitest
 .next
 next-env.d.ts
+examples/postcss/nextjs/AGENTS.md
 **/tailwind/_config.css
