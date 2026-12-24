@@ -45,6 +45,18 @@ describe('what counts as a working build', () => {
     ])
   })
 
+  it('rejects a parenthesis that belongs to no call, even when they pair up', () => {
+    expect(problemsWith(valuesInCss('.card { width: vw (300) }'))).toEqual([
+      'a parenthesis in "vw (300)" belongs to no call, in "width: vw (300)"',
+    ])
+  })
+
+  it('reports one mistake once, however many selectors share it', () => {
+    expect(problemsWith(valuesInCss('.card, .tile { width: vq(300) }'))).toEqual([
+      expect.stringContaining('vq(300)'),
+    ])
+  })
+
   it('quotes CSS that cannot be parsed', () => {
     expect(() => valuesInCss('.card { width: vw(300 }')).toThrow('width: vw(300')
   })

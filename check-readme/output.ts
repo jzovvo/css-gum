@@ -1,10 +1,10 @@
 import { transform } from 'lightningcss'
 import postcss, { AtRule } from 'postcss'
 import type { Container, Declaration, Document } from 'postcss'
-import { cssCalls } from '../src/css-calls'
-import { replaceCalls } from '../src/replace-calls'
 import { selectorsOf } from './readme'
 import type { Written } from './readme'
+import { checkWritten, converted } from './written'
+import type { Conversion } from './written'
 
 const desktopWidth = 1440
 const mobileWidth = 375
@@ -14,27 +14,6 @@ interface Built {
   value: string
   selectors: string[]
   media: string[]
-}
-
-const gumCall = cssCalls()
-const converted = (text: string) => replaceCalls(text, gumCall)
-
-const cssFunctions = new Set(['calc', 'clamp', 'max', 'min', 'var'])
-const isName = (token: string) => /\p{L}/u.test(token)
-
-const readCalls = (value: string) => {
-  const calls: { name: string; call: string }[] = []
-  replaceCalls(value, (name) => {
-    if (!isName(name) || cssFunctions.has(name)) {
-      return undefined
-    }
-    return (call) => {
-      calls.push({ name, call })
-      return undefined
-    }
-  })
-  const outsideCalls = replaceCalls(value, (name) => (isName(name) ? () => '' : undefined))
-  return { calls, balanced: !/[()]/.test(outsideCalls.replace(/url\([^()]*\)/g, '')) }
 }
 
 const contextOf = (decl: Declaration) => {
@@ -107,49 +86,31 @@ const minified = (property: string, value: string) =>
     .code.toString()
     .slice(`a{${property}:`.length, -1)
 
-export const problemsIn = (stylesheets: string[], written: Written[]) => {
-  const read = written.map((entry) => ({ ...entry, ...readCalls(entry.value) }))
-  if (read.every(({ calls, balanced }) => balanced && calls.length === 0)) {
-    return ['the README examples contain no calls']
-  }
-
+const buildProblems = (stylesheets: string[], conversions: Conversion[]) => {
   const built = declarationsIn(stylesheets)
   const drafts = new Set<string>()
   const problems = built
     .filter(({ value }) => converted(value) !== value)
     .map(({ value, selectors }) => `left unconverted in ${selectors.join(', ')}: ${value}`)
 
-  for (const { selector, value, source, calls, balanced } of read) {
-    if (!balanced) {
-      problems.push(`cannot pair the parentheses of "${value}" in ${source}`)
+  for (const { selector, call, expected } of conversions) {
+    const found = built.some(
+      ({ property, value, selectors }) =>
+        selectors.includes(selector) &&
+        minified(property, value).includes(minified(property, expected)),
+    )
+    if (!found) {
+      problems.push(`no converted value for ${call} in ${selector}`)
     }
-    for (const { name, call } of calls) {
-      if (!gumCall(name)) {
-        problems.push(
-          `${call} in ${source} is neither a css-gum function nor a CSS function this check knows`,
-        )
-        continue
-      }
-
-      const expected = converted(call)
-      if (expected === call) {
-        problems.push(`css-gum does not accept ${call} in ${source}`)
-        continue
-      }
-
-      const found = built.some(
-        ({ property, value: builtValue, selectors }) =>
-          selectors.includes(selector) &&
-          minified(property, builtValue).includes(minified(property, expected)),
-      )
-      if (!found) {
-        problems.push(`no converted value for ${call} in ${selector}`)
-      }
-      for (const [, variable] of expected.matchAll(/var\((--gum-draft[\w-]*)/g)) {
-        drafts.add(variable)
-      }
+    for (const [, variable] of expected.matchAll(/var\((--gum-draft[\w-]*)/g)) {
+      drafts.add(variable)
     }
   }
 
   return [...problems, ...[...drafts].flatMap((variable) => draftProblems(built, variable))]
+}
+
+export const problemsIn = (stylesheets: string[], written: Written[]) => {
+  const { mistakes, conversions } = checkWritten(written)
+  return [...mistakes, ...buildProblems(stylesheets, conversions)]
 }
