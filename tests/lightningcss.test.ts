@@ -96,6 +96,12 @@ it.each([
   }
 })
 
+it.each(['vw(#fff)', 'vw(45deg)'])('keeps %s, which it cannot convert, as written', (call) => {
+  const css = `.a { width: ${call} }`
+
+  expect(print(css, { visitor: cssGumLightningcss() })).toBe(print(css))
+})
+
 it.each([
   'color',
   'border-top-color',

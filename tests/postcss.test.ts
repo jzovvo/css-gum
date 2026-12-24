@@ -71,27 +71,29 @@ it.each([
   'background: URL(vw(300).png)',
   'background: url( vw(300).png )',
   'background: url(a\\)vw(1).png)',
+  'background: url(my\\ files/vw(1).png)',
   'background: url("vw(300).png")',
   'background: url("a)vw(1)")',
   "background: url('a)vw(1)')",
   'background: url( "a)vw(1)" )',
   'content: "a\\"vw(1)"',
-  'content: "a\\\nvw(1)"',
-  "content: 'a\\\nvw(1)'",
-  'width: 1px /* vw(300) */',
-  'width: 1px /*\nvw(300)\n*/',
+  'content: "a\\" vw(1)"',
+  'content: "a\\\n vw(1)"',
+  "content: 'a\\\n vw(1)'",
+  'margin: 1px/* vw(300) */2px',
+  'margin: 1px/*\nvw(300)\n*/2px',
   'width: vw (300)',
   'width: a\\ vw(1) my_vw(1) a2vw(1) évw(1)',
-  '--x:',
+  '--x:;',
 ])('leaves what is not a css-gum call alone: %s', async (declaration) => {
   expect(await convert(`.a { ${declaration} }`)).toBe(`.a { ${declaration} }`)
   expect(warn).not.toHaveBeenCalled()
 })
 
-it.each(['url(a/*b.png) "("', 'url(a)', '"a"', "'a'", '/* a */'])(
+it.each(['url(a/*b.png) "("', 'url(a)', '"a"', "'a'", '1px/* a */2px'])(
   'still converts a call that follows %s',
   async (before) => {
-    const rest = 'min(1px) "b" \'b\' /* b */'
+    const rest = 'min(1px) "b" \'b\' 3px/* b */4px'
 
     expect(await convert(`.a { x: ${before} vw(1) ${rest} }`)).toBe(
       `.a { x: ${before} ${vw(1)} ${rest} }`,
@@ -111,6 +113,7 @@ it.each([
   ['vw(var(--a, 1))', 'vw(var(--a, 1)): "var(--a, 1)" is not a finite number'],
   ['vw(vw(1))', 'vw(vw(1)): "vw(1)" is not a finite number'],
   ['vw(abc)cover', 'vw(abc): "abc" is not a finite number'],
+  ['vw(" ")', 'vw(" "): "\\" \\"" is not a finite number'],
 ])('leaves %s as written and warns once', async (call, message) => {
   for (const property of ['width', 'color']) {
     const css = `.a { ${property}: ${call} }`
