@@ -25,7 +25,7 @@ npm run dev
 - Configure css-gum functions in `postcss.config.ts`:
 
 ```ts
-import { Gen } from "css-gum";
+import { Gen } from "css-gum/node";
 import type { Config } from "postcss-load-config";
 
 export default {
@@ -64,7 +64,7 @@ Number suffixes correspond to design draft sizes:
 #### Using in Tailwind CSS
 
 ```html
-<div class="text-[length:vw2(100)] max-[768px]:text-[length:vw1(100)]">TEXT</div>
+<div class="text-[length:vw1(100)] max-[768px]:text-[length:vw0(100)]">TEXT</div>
 ```
 
 #### Using in CSS
@@ -90,7 +90,7 @@ Number suffixes correspond to design draft sizes:
 - Use `Snippet.writeSnippetsToFiles` to write all snippet configurations to specified files
 
 ```ts
-import { Gen, Snippet } from "css-gum";
+import { Gen, Snippet } from "css-gum/node";
 import { join } from "path";
 
 const draftWidthPoints = [375, 1440];
@@ -114,7 +114,7 @@ Snippet.writeSnippetsToFiles(
 Currently provides functionality to write `tailwindcss` configuration files, with a process similar to Snippet.
 
 ```js
-import { Config } from "css-gum";
+import { Config } from "css-gum/node";
 import { join } from "path";
 
 const mediaQueryPoints = [375, 768, 1440];

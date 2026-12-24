@@ -1,17 +1,17 @@
-import {Gen, Snippet, Config} from 'css-gum'
-import {join, dirname} from 'path'
-import {fileURLToPath} from 'url'
+import {Gen, Snippet, Config} from 'css-gum/node'
+import {join} from 'path'
 
-const __dirname = import.meta.dirname ?? dirname(fileURLToPath(import.meta.url)) ?? ''
+// Next 打包後才執行這個檔案，__dirname 會指到 .next
+const root = process.cwd()
 
 const draftWidthPoints = [375, 1440]
 const mediaQueryPoints = [375, 768, 1440]
 const snippetOutput = [
-  join(__dirname, '.vscode/css-gum.code-snippets'),
+  join(root, '.vscode/css-gum.code-snippets'),
 ]
 
 const tailwindConfigOutput = [
-  join(__dirname, 'css/tailwind/_config.css'),
+  join(root, 'src/css/tailwind/_config.css'),
 ]
 
 const {core, VSCodeSnippet} = Gen.genFuncsDraftWidth({points: draftWidthPoints, space: 1})

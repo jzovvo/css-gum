@@ -1,4 +1,4 @@
-import {Gen, Snippet, Config} from 'css-gum'
+import {Gen, Snippet, Config} from 'css-gum/node'
 import {join, dirname} from 'path'
 import {fileURLToPath} from 'url'
 import type {Config as PostcssLoadConfig} from 'postcss-load-config'
