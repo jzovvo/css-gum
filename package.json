@@ -71,7 +71,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "fix": "oxlint --fix && oxfmt",
+    "fix": "(oxlint --fix --silent && oxfmt || oxfmt) && oxlint",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:run",
     "prepublishOnly": "npm run release:check",
     "prepare": "git config core.hooksPath .githooks || exit 0",
