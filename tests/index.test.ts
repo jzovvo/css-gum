@@ -1,5 +1,5 @@
 import { runInNewContext } from 'node:vm'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { formulaOf, gumNames } from '../src/formulas'
 import * as gum from '../src/index'
 
@@ -89,6 +89,12 @@ describe.each(viewportCases)('$name', ({ name, unit, side, mode }) => {
 })
 
 describe('percent, em and lh', () => {
+  it('do not type-check with only one number', () => {
+    expectTypeOf<Parameters<typeof gum.percent>['length']>().toEqualTypeOf<2>()
+    expectTypeOf<Parameters<typeof gum.em>['length']>().toEqualTypeOf<2>()
+    expectTypeOf<Parameters<typeof gum.lh>['length']>().toEqualTypeOf<2>()
+  })
+
   it.each([
     [25, 100],
     [-1.5, 16],
