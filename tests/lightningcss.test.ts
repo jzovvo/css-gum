@@ -36,6 +36,8 @@ const compare = async (css: string, options?: GumOptions) => {
 
 it.each([
   '.a { width: vw(300) }',
+  '.a { color: vw(26); fill: vw(1); --tw-gradient-from: vw(2) }',
+  '.a { color: color-mix(in srgb, red percent(1,3), blue) }',
   '.a { width: calc(100% - vwc(30)); height: min(vw(300), 400px) }',
   '.a { padding: vw(10) vw(-9.22) calc(vw(1) + vw(.73)) var(--x, vw(3, 1440)) }',
   '.a { margin: env(safe-area-inset-top, vw(20)) vwe(1234.5) !important }',
@@ -104,44 +106,16 @@ it.each(['vw(#fff)', 'vw(45deg)'])('keeps %s, which it cannot convert, as writte
 })
 
 it.each([
-  'color',
-  'border-top-color',
-  '--tw-ring-color',
-  'stroke',
-  'fill',
-  '--tw-gradient-from',
-  '--tw-scrollbar-thumb',
-  'scrollbar-color',
-  'text-shadow',
-  '--tw-shadow',
-  'stroke-width',
-])('warns about "length:" in %s only when the PostCSS plugin does', async (property) => {
-  const { visitor, plugin } = await compare(`.a { ${property}: vw(1.5) }`)
-
-  expect(visitor).toEqual(plugin)
-})
-
-it.each([
   ['width: vw(20,0)', 'vw(20,0): the draft size must be greater than 0'],
   ['width: vw(10 20)', 'vw(10 20): separate the arguments with commas'],
-  ['color: percent(1,3)', 'percent(1,3): "color" takes a color, is "length:" missing?'],
 ])('quotes the call as written: %s', async (declaration, message) => {
   const { visitor } = await compare(`.a { ${declaration} }`)
 
   expect(visitor.warnings).toEqual([message])
 })
 
-it('does not take the property of an earlier declaration for a descriptor', async () => {
-  const { visitor } = await compare(
-    '.a { color: vw(1) } @font-face { font-family: x; size-adjust: percent(1, 2) }',
-  )
-
-  expect(visitor.warnings).toEqual(['vw(1): "color" takes a color, is "length:" missing?'])
-})
-
 it('has types that fit the visitor option of another lightningcss version', () => {
   interface OtherVersionVisitor {
-    Declaration?: (declaration: { property: 'added-later' }) => void
     Function?: (call: { name: string; arguments: 'changed-later'[] }) => void | { raw: string }
   }
 

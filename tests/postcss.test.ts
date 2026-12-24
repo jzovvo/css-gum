@@ -39,6 +39,16 @@ it.each([
     `@media (width < 768px) { .w-\\[vw\\(1\\)\\] { --x: ${dvhe(100)}; &:hover { top: ${percent(1, 3)} !important } } }`,
   ],
   [
+    'properties that take a color',
+    '.a { color: vw(26); fill: vw(1); --tw-gradient-from: vw(2) }',
+    `.a { color: ${vw(26)}; fill: ${vw(1)}; --tw-gradient-from: ${vw(2)} }`,
+  ],
+  [
+    'color-mix()',
+    '.a { color: color-mix(in srgb, red percent(1,3), blue) }',
+    `.a { color: color-mix(in srgb, red ${percent(1, 3)}, blue) }`,
+  ],
+  [
     'a list without spaces',
     '.a { transition-duration: vw(1),vw(2) }',
     `.a { transition-duration: ${vw(1)},${vw(2)} }`,
@@ -162,37 +172,6 @@ it.each([
   const result = await postcss([generator, cssGum()]).process('', { from: undefined })
 
   expect(result.root.toString()).toContain(`width: ${value}`)
-})
-
-describe('a call in a property that takes a color', () => {
-  it.each([
-    'color',
-    'border-top-color',
-    'BACKGROUND-COLOR',
-    '--tw-ring-color',
-    'stroke',
-    'fill',
-    '--tw-gradient-from',
-    '--tw-gradient-via',
-    '--tw-gradient-to',
-    '--tw-scrollbar-thumb',
-    '--tw-scrollbar-track',
-  ])('is converted and warns about "length:" in %s', async (property) => {
-    expect(await convert(`.a { ${property}: vw(.73) }`)).toBe(`.a { ${property}: ${vw(0.73)} }`)
-    expect(warnings()).toEqual([`vw(.73): "${property}" takes a color, is "length:" missing?`])
-  })
-
-  it.each([
-    'text-shadow',
-    '--tw-shadow',
-    '--tw-drop-shadow-size',
-    '--tw-mask-linear-from-position',
-    'stroke-width',
-    'color-scheme',
-  ])('does not warn in %s', async (property) => {
-    await convert(`.a { ${property}: vw(1) }`)
-    expect(warn).not.toHaveBeenCalled()
-  })
 })
 
 describe('names', () => {
