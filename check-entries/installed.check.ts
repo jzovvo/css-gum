@@ -11,11 +11,9 @@ const run = (command: string, args: string[], cwd?: string) =>
   execFileSync(command, args, { cwd, stdio: 'pipe' })
 
 beforeAll(() => {
-  // `prepare` would write to the git config of this repo, and `npm publish --dry-run`
-  // would otherwise pass its dry run on to this pack and leave no tarball
+  // EXTERNAL(https://docs.npmjs.com/cli/v11/using-npm/config#environment-variables): `npm publish --dry-run` hands its dry run on to the npm calls in its scripts
   run('npm', ['pack', '--ignore-scripts', '--no-dry-run', `--pack-destination=${project}`])
   writeFileSync(join(project, 'package.json'), '{}')
-  // Offline, because the tarball needs nothing from the registry
   run(
     'npm',
     ['install', `./${manifest.name}-${manifest.version}.tgz`, '--offline', '--no-dry-run'],
