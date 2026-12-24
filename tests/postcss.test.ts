@@ -111,10 +111,12 @@ it.each(['url(a/*b.png) "("', 'url(a)', '"a"', "'a'", '1px/* a */2px'])(
 )
 
 it('converts the calls that another plugin adds while the rules are visited', async () => {
+  let added = false
   const generator = {
     postcssPlugin: 'generator',
     Rule(rule: Rule) {
-      if (rule.every((node) => node.type !== 'decl' || node.prop !== 'width')) {
+      if (!added) {
+        added = true
         rule.append({ prop: 'width', value: 'vw(1)' })
       }
     },
