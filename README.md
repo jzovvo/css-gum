@@ -96,7 +96,7 @@ export default config
 }
 ```
 
-**Dev server already running?** Restart it after changing the config, or it may not pick the change up.
+**Ran the dev server before?** Restart it after changing the config. On Next.js, stop it and delete the `.next` folder before you start it again, or you may still get the old result.
 
 **On Vite (Vue too)?** Install the same way, then create `postcss.config.mjs` in the project root, next to `vite.config.js`, with the content from step 2. No `@tailwindcss/postcss` in your project (no Tailwind, or Tailwind through `@tailwindcss/vite`)? Delete that line. Vite reads the file by itself.
 
@@ -311,7 +311,7 @@ export default {
 
 Look at the terminal first: a mistake in the arguments prints `[css-gum warn]`, and the page still opens. A misspelled name prints nothing, because css-gum cannot tell whether it is someone else's function.
 
-**DevTools still shows `vw(300)`?** css-gum did not run. If you just changed the config, restart the dev server first. Still the same? Check whether your project uses another PostCSS config. If it does, [add css-gum there](#how-do-i-install-it) and restart again.
+**DevTools still shows `vw(300)`?** css-gum did not run. If you just changed the config, restart the dev server first; on Next.js, stop it and delete the `.next` folder before you start it again. Still the same? Check whether your project uses another PostCSS config. If it does, [add css-gum there](#how-do-i-install-it) and restart the same way.
 
 **No style at all?** Check that your global CSS has `--gum-draft` (`--gum-draft-h` for `vh`). The build does not fail without it.
 
