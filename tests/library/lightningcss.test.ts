@@ -1,10 +1,10 @@
 import { transform } from 'lightningcss'
 import postcss from 'postcss'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import type { GumOptions } from '../src/css-calls'
-import { gumNames } from '../src/formulas'
-import cssGumLightningcss from '../src/lightningcss'
-import cssGumPostcss from '../src/postcss'
+import type { GumOptions } from '../../src/css-calls'
+import { gumNames } from '../../src/formulas'
+import cssGumLightningcss from '../../src/lightningcss'
+import cssGumPostcss from '../../src/postcss'
 
 const warn = vi.fn()
 
