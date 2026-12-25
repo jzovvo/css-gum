@@ -96,7 +96,7 @@ export default config
 }
 ```
 
-**Ran the dev server before?** Restart it after changing the config. On Next.js, stop it and delete the `.next` folder before you start it again, or you may still get the old result.
+**Ran the dev server or a build before?** See [After changing the config](#after-changing-the-config), or you may still get the old result.
 
 **On Vite (Vue too)?** Install the same way, then create `postcss.config.mjs` in the project root, next to `vite.config.js`, with the content from step 2. No `@tailwindcss/postcss` in your project (no Tailwind, or Tailwind through `@tailwindcss/vite`)? Delete that line. Vite reads the file by itself.
 
@@ -116,6 +116,10 @@ export default {
 ```
 
 With Tailwind, step 3 is the same for both. Without it, set the design width [like this](#how-do-i).
+
+### After changing the config
+
+After you change the PostCSS config (adding css-gum for the first time counts), stop the dev server and start it again. On Next.js, delete the `.next` folder before you start it, or you may still get the old result. If `next build` still gives the old result, delete `.next` and build again. If your CI or a deployment still gives the old result, clear the `.next/cache` that the CI or hosting service keeps, then build again. Vercel keeps it automatically: when you redeploy, leave "Use existing Build Cache" unchecked.
 
 ## How do I…?
 
@@ -294,6 +298,8 @@ const config = {
 export default config
 ```
 
+Restart after the change, as in [After changing the config](#after-changing-the-config), or you will still see `gw(300)`.
+
 Lightning CSS (`vite.config.js`):
 
 ```js
@@ -311,7 +317,7 @@ export default {
 
 Look at the terminal first: a mistake in the arguments prints `[css-gum warn]`, and the page still opens. A misspelled name prints nothing, because css-gum cannot tell whether it is someone else's function.
 
-**DevTools still shows `vw(300)`?** css-gum did not run. If you just changed the config, restart the dev server first; on Next.js, stop it and delete the `.next` folder before you start it again. Still the same? Check whether your project uses another PostCSS config. If it does, [add css-gum there](#how-do-i-install-it) and restart the same way.
+**DevTools still shows `vw(300)`, or `gw(300)` after renaming?** css-gum did not run, or it still uses the old config. If you just changed the config, follow [After changing the config](#after-changing-the-config) first. Still the same? Check whether your project uses another PostCSS config. If it does, [add css-gum there](#how-do-i-install-it) and do the same again.
 
 **No style at all?** Check that your global CSS has `--gum-draft` (`--gum-draft-h` for `vh`). The build does not fail without it.
 

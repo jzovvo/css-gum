@@ -96,7 +96,7 @@ export default config
 }
 ```
 
-**之前開過 dev server？** 改完設定要重啟。用 Next.js 的，關掉之後先刪掉 `.next` 資料夾再開，不然可能還是舊的結果。
+**之前開過 dev server，或建置過？** 看[改過設定之後](#改過設定之後)，不然可能還是舊的結果。
 
 **用 Vite（Vue 也算）？** 一樣先安裝，然後在專案根目錄（`vite.config.js` 旁邊）新增 `postcss.config.mjs`，內容就是第 2 步那一份。專案裡沒有 `@tailwindcss/postcss`（沒用 Tailwind，或 Tailwind 是用 `@tailwindcss/vite` 裝的）？把那一行拿掉。Vite 會自己讀這個檔。
 
@@ -116,6 +116,10 @@ export default {
 ```
 
 有用 Tailwind 的，第 3 步兩種都一樣。沒用的，稿寬[這樣設](#我想做怎麼寫)。
+
+### 改過設定之後
+
+改了 PostCSS 設定（第一次加上 css-gum 也算），dev server 要關掉再開。用 Next.js 的，再開之前先刪掉 `.next` 資料夾，不然可能還是舊的結果。`next build` 建出來還是舊的，也是刪掉 `.next` 再建。CI 或部署出來還是舊的，清掉 CI 或部署平台留著的 `.next/cache`，再建一次。Vercel 會自動留，重新部署時取消勾選「Use existing Build Cache」。
 
 ## 我想做○○，怎麼寫？
 
@@ -294,6 +298,8 @@ const config = {
 export default config
 ```
 
+改完要重啟，做法看[改過設定之後](#改過設定之後)，不然看到的還是 `gw(300)`。
+
 Lightning CSS（`vite.config.js`）：
 
 ```js
@@ -311,7 +317,7 @@ export default {
 
 先看終端機：參數寫錯會印 `[css-gum warn]`，頁面照樣打得開。名字打錯不會印，因為 css-gum 分不出那是不是別人的函數。
 
-**瀏覽器的開發者工具裡還是 `vw(300)`？** css-gum 沒有跑到。剛改過設定的話，先重啟 dev server；用 Next.js 的，關掉之後先刪掉 `.next` 資料夾再開。還是一樣，就檢查專案是不是用了另一份 PostCSS 設定，是的話[加進那一份](#怎麼裝)，再照同樣的方式重啟一次。
+**瀏覽器的開發者工具裡還是 `vw(300)`，或改過名字的 `gw(300)`？** css-gum 沒有跑到，或用的還是舊的設定。剛改過設定的話，先照[改過設定之後](#改過設定之後)做。還是一樣，就檢查專案是不是用了另一份 PostCSS 設定，是的話[加進那一份](#怎麼裝)，再照同樣的方式做一次。
 
 **完全沒樣式？** 看看全域 CSS 有沒有 `--gum-draft`（用 `vh` 的話是 `--gum-draft-h`）。忘了寫，建置也不會報錯。
 
