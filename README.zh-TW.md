@@ -1,26 +1,17 @@
-<p align="center">
+<h3 align="center">
   <picture>
-    <img alt="css-gum" src="./logo.png" width="350" style="max-width: 100%;">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/logo-dark.svg">
+    <img alt="css-gum" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/logo-light.svg" width="100%">
   </picture>
-</p>
-
-<h1 align="center">css-gum</h1>
+</h3>
 
 <p align="center">
-  <a href="https://github.com/jzovvo/css-gum/actions/workflows/test.yml">
-    <img src="https://github.com/jzovvo/css-gum/actions/workflows/test.yml/badge.svg?branch=master" alt="Test"/>
-  </a>
-  <a href="https://codecov.io/gh/jzovvo/css-gum">
-    <img src="https://codecov.io/gh/jzovvo/css-gum/branch/master/graph/badge.svg" alt="codecov"/>
-  </a>
-  <a href="https://www.npmjs.com/package/css-gum">
-    <img src="https://badge.fury.io/js/css-gum.svg" alt="npm version"/>
-  </a>
+  <a href="https://www.npmjs.com/package/css-gum"><img src="https://img.shields.io/npm/v/css-gum?style=flat-square&labelColor=3d3d3d&color=DC6845" alt="npm version"/></a>
+  <a href="https://github.com/jzovvo/css-gum/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jzovvo/css-gum/test.yml?branch=master&label=test&style=flat-square&labelColor=3d3d3d&color=DC6845" alt="Test"/></a>
+  <a href="https://codecov.io/gh/jzovvo/css-gum"><img src="https://img.shields.io/codecov/c/github/jzovvo/css-gum/master?style=flat-square&labelColor=3d3d3d&color=DC6845" alt="codecov"/></a>
 </p>
 
-[English](./README.md)
-
----
+<p align="center"><a href="./README.md">English</a> · 繁體中文</p>
 
 **稿上量到 300，就寫 300。**
 
@@ -358,8 +349,8 @@ v2 的寫法不相容，舊專案可以留在 1.4.3（`npm install css-gum@1.4.3
 - 問題：[Issues](https://github.com/jzovvo/css-gum/issues)、[Mail](mailto:jzovvo@gmail.com)、[Site](https://jzovvo.dev)
 - 覺得好用，請我喝杯咖啡：
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5A16)](https://ko-fi.com/jzovvo)
-[![Portaly](https://img.shields.io/badge/Portaly-請我吃一頓愛珍食-862983)](https://portaly.cc/jzovvo/support)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy_me_a_coffee-DC6845?style=flat-square&labelColor=3d3d3d)](https://ko-fi.com/jzovvo)
+[![Portaly](https://img.shields.io/badge/Portaly-%E8%AB%8B%E6%88%91%E5%90%83%E4%B8%80%E9%A0%93%E6%84%9B%E7%8F%8D%E9%A3%9F-DC6845?style=flat-square&labelColor=3d3d3d)](https://portaly.cc/jzovvo/support)
 
 ## License
 
