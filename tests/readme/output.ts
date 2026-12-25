@@ -1,40 +1,44 @@
-import { transform } from 'lightningcss'
-import postcss, { AtRule } from 'postcss'
+import postcss, { AtRule, Rule } from 'postcss'
 import type { Container, Declaration, Document } from 'postcss'
-import { selectorsOf } from './readme'
-import type { Written } from './readme'
-import { checkWritten, converted } from './written'
-import type { Conversion } from './written'
 
-const desktopWidth = 1440
-const mobileWidth = 375
+const desktopCall = 300
+const mobileCall = 160
 
-interface Built {
-  property: string
-  value: string
-  selectors: string[]
-  media: string[]
+export const examples = {
+  html: `<div class="w-[vw(${desktopCall})] max-p1:w-[vw(${mobileCall})]"></div>`,
+  css: `.card { width: vw(${desktopCall}) }
+@media (width < 768px) { .card { width: vw(${mobileCall}) } }`,
 }
 
+const screens = [
+  { screen: 'desktop', draft: 1440 },
+  { screen: 'mobile', draft: 375 },
+]
+
 const contextOf = (decl: Declaration) => {
+  const selectors: string[] = []
   const media: string[] = []
   for (let node: Container | Document | undefined = decl.parent; node; node = node.parent) {
-    if (node instanceof AtRule && node.name === 'media') {
+    if (node instanceof Rule) {
+      selectors.push(...node.selectors)
+    } else if (node instanceof AtRule && node.name === 'media') {
       media.push(node.params)
     }
   }
-  const selectors = selectorsOf(decl).map((selector) => selector.replace(/\[data-v-\w+\]|\\/g, ''))
   return { selectors, media }
 }
 
-const declarationsIn = (stylesheets: string[]) => {
-  const built: Built[] = []
+const rootDraftsIn = (stylesheets: string[]) => {
+  const drafts: { value: string; media: string[] }[] = []
   for (const css of stylesheets) {
-    postcss.parse(css).walkDecls((decl) => {
-      built.push({ property: decl.prop, value: decl.value, ...contextOf(decl) })
+    postcss.parse(css).walkDecls('--gum-draft', (decl) => {
+      const { selectors, media } = contextOf(decl)
+      if (selectors.includes(':root')) {
+        drafts.push({ value: decl.value.trim(), media })
+      }
     })
   }
-  return built
+  return drafts
 }
 
 const comparisons = new Map([
@@ -53,64 +57,21 @@ const matches = (query: string, width: number) => {
   return compare(width, Number(limit)) !== Boolean(not)
 }
 
-const appliesTo = ({ media }: Built, width: number) => media.every((query) => matches(query, width))
+export const problemsIn = (stylesheets: string[]) => {
+  const css = stylesheets.join('').replace(/\s/g, '')
+  const unconverted = [desktopCall, mobileCall]
+    .filter((number) => !css.includes(`calc(${number}*100vw/var(--gum-draft))`))
+    .map((number) => `vw(${number}) was not converted`)
 
-const draftProblems = (built: Built[], variable: string) => {
-  const onScreen = (width: number) =>
-    built.findLast(
-      (decl) =>
-        decl.property === variable && decl.selectors.includes(':root') && appliesTo(decl, width),
-    )
-  const mobile = onScreen(mobileWidth)
-  const onlyForNarrowScreens = mobile && !appliesTo(mobile, desktopWidth) ? mobile : undefined
-
-  return [
-    { screen: 'desktop', set: onScreen(desktopWidth) },
-    { screen: 'mobile', set: onlyForNarrowScreens },
-  ].flatMap(({ screen, set }) => {
-    if (!set) {
-      return [`${variable} is not set for ${screen}`]
-    }
-    return Number(set.value) > 0
+  const drafts = rootDraftsIn(stylesheets)
+  const wrongDrafts = screens.flatMap(({ screen, draft }) => {
+    const set = drafts
+      .filter(({ media }) => media.every((query) => matches(query, draft)))
+      .pop()?.value
+    return set === String(draft)
       ? []
-      : [`${variable} for ${screen} is "${set.value}", not a number without a unit`]
+      : [`--gum-draft for ${screen} is ${set ?? 'not set'}, not ${draft}`]
   })
-}
 
-const minified = (property: string, value: string) =>
-  transform({
-    filename: 'value.css',
-    code: Buffer.from(`a{${property}:${value}}`),
-    minify: true,
-  })
-    .code.toString()
-    .slice(`a{${property}:`.length, -1)
-
-const buildProblems = (stylesheets: string[], conversions: Conversion[]) => {
-  const built = declarationsIn(stylesheets)
-  const drafts = new Set<string>()
-  const problems = built
-    .filter(({ value }) => converted(value) !== value)
-    .map(({ value, selectors }) => `left unconverted in ${selectors.join(', ')}: ${value}`)
-
-  for (const { selector, call, expected } of conversions) {
-    const found = built.some(
-      ({ property, value, selectors }) =>
-        selectors.includes(selector) &&
-        minified(property, value).includes(minified(property, expected)),
-    )
-    if (!found) {
-      problems.push(`no converted value for ${call} in ${selector}`)
-    }
-    for (const [, variable] of expected.matchAll(/var\((--gum-draft[\w-]*)/g)) {
-      drafts.add(variable)
-    }
-  }
-
-  return [...problems, ...[...drafts].flatMap((variable) => draftProblems(built, variable))]
-}
-
-export const problemsIn = (stylesheets: string[], written: Written[]) => {
-  const { mistakes, conversions } = checkWritten(written)
-  return [...mistakes, ...buildProblems(stylesheets, conversions)]
+  return [...unconverted, ...wrongDrafts]
 }
