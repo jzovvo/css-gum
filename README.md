@@ -30,11 +30,12 @@
 
 Say the design draft is 1440 wide:
 
-| Screen width | Actual width |
-| ------------ | ------------ |
-| 1280         | 266.67px     |
-| 1440         | 300px        |
-| 1920         | 400px        |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-dark.svg">
+    <img alt="Actual width of w-[vw(300)] on a 1440 design: 266.67px on a 1280 screen, 300px on a 1440 screen, 400px on a 1920 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-light.svg" width="100%">
+  </picture>
+</p>
 
 The whole layout stretches and shrinks with the screen, like a piece of gum.
 
@@ -157,6 +158,13 @@ Then write straight in a CSS file:
 
 266.67px at 1280; 300px from 1440 up.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-dark.svg">
+    <img alt="Actual width of w-[vwc(300)]: 266.67px on a 1280 screen, 300px on a 1440 screen, 300px on a 1920 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-light.svg" width="100%">
+  </picture>
+</p>
+
 ### Grow past the design width, then stop
 
 Say the design is 1440 and a 1920 screen should still be filled edge to edge. Add `--gum-max` to your global CSS:
@@ -175,6 +183,13 @@ Say the design is 1440 and a 1920 screen should still be filled edge to edge. Ad
 
 The same `w-[vwc(300)]`: 300px at 1440, 400px at both 1920 and 2560.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-dark.svg">
+    <img alt="Actual width of w-[vwc(300)] with --gum-max: 1920: 300px on a 1440 screen, 400px on a 1920 screen, 400px on a 2560 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-light.svg" width="100%">
+  </picture>
+</p>
+
 ### Keep things with the layout after it stops growing
 
 Once the layout is capped with `vwc` and centered, anything positioned from the window edge drifts away from it. Use `vwe`:
@@ -186,12 +201,12 @@ Once the layout is capped with `vwc` and centered, anything positioned from the 
 </div>
 ```
 
-| Screen width | The sticker's `left` |
-| ------------ | -------------------- |
-| 1280         | 88.89px              |
-| 1440         | 100px                |
-| 1920         | 340px                |
-| 2560         | 660px                |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-dark.svg">
+    <img alt="The sticker's left with left-[vwe(100)]: 88.89px on a 1280 screen, 100px on a 1440 screen, 340px on a 1920 screen, 660px on a 2560 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-light.svg" width="100%">
+  </picture>
+</p>
 
 Layout not centered? `--gum-align` says how much of the spare room goes to the left: `0` for a left-aligned layout, `1` for right-aligned, and `0.5` (centered) if you leave it out. Set it on `:root` for the whole site, or on one block to change only that block:
 
