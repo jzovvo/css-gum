@@ -19,10 +19,15 @@ const renaming = [
   .map(block)
   .join('')
 
-const names = Object.keys(installed) as (keyof typeof installed)[]
+const missing = [
+  ['postcssConfig', 'README.md: the PostCSS config is missing'],
+  ['lightningcssConfig', 'README.md: the Lightning CSS config is missing'],
+  ['tailwindCss', 'README.md: the global CSS for Tailwind is missing'],
+  ['plainCss', 'README.md: the CSS settings without Tailwind are missing'],
+] as const
 
 describe('the setups taken from a README', () => {
-  it.each(names)('takes %s from the install steps, even after the renaming one', (name) => {
+  it.each(missing)('takes %s from the install steps, even after the renaming one', (name) => {
     const markdown =
       renaming +
       Object.values(installed)
@@ -32,12 +37,7 @@ describe('the setups taken from a README', () => {
     expect(setupsIn('README.md', markdown)[name]()).toBe(installed[name])
   })
 
-  it.each([
-    ['postcssConfig', 'README.md: the PostCSS config is missing'],
-    ['lightningcssConfig', 'README.md: the Lightning CSS config is missing'],
-    ['tailwindCss', 'README.md: the global CSS for Tailwind is missing'],
-    ['plainCss', 'README.md: the CSS settings without Tailwind are missing'],
-  ] as const)('does not stand a renaming block in for %s', (name, message) => {
+  it.each(missing)('does not stand a renaming block in for %s', (name, message) => {
     expect(() => setupsIn('README.md', renaming)[name]()).toThrow(message)
   })
 })
