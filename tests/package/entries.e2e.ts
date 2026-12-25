@@ -3,10 +3,10 @@ import type * as cssGum from 'css-gum'
 import type * as cssGumLightningcss from 'css-gum/lightningcss'
 import type * as cssGumPostcss from 'css-gum/postcss'
 import { expect, expectTypeOf, it } from 'vitest'
-import manifest from '../package.json'
-import * as source from '../src/index'
-import * as lightningcssSource from '../src/lightningcss'
-import * as postcssSource from '../src/postcss'
+import manifest from '../../package.json'
+import * as source from '../../src/index'
+import * as lightningcssSource from '../../src/lightningcss'
+import * as postcssSource from '../../src/postcss'
 
 const namesAndKinds = (value: object): object =>
   Object.fromEntries(

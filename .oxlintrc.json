@@ -56,13 +56,6 @@
         "typescript/no-unsafe-function-type": "error",
         "typescript/triple-slash-reference": "off"
       }
-    },
-    {
-      "files": ["tests/**/*.{ts,tsx}"],
-      "rules": {
-        "no-console": "off",
-        "typescript/no-explicit-any": "off"
-      }
     }
   ],
   "options": {

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, it } from 'vitest'
-import manifest from '../package.json'
+import manifest from '../../package.json'
 
 const project = mkdtempSync(join(tmpdir(), 'css-gum-'))
 

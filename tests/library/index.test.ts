@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
-import { gumNames } from '../src/formulas'
-import * as gum from '../src/index'
+import { gumNames } from '../../src/formulas'
+import * as gum from '../../src/index'
 import { computedValue } from './computed-css'
 
 const units = ['', 'd', 'l', 's'].flatMap((prefix) =>

@@ -1,9 +1,9 @@
 import postcss from 'postcss'
 import type { Root, Rule } from 'postcss'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import * as gum from '../src/index'
-import cssGum from '../src/postcss'
-import type { GumOptions } from '../src/css-calls'
+import * as gum from '../../src/index'
+import cssGum from '../../src/postcss'
+import type { GumOptions } from '../../src/css-calls'
 
 const { dvhe, em, percent, vw, vwc } = gum
 const warn = vi.fn()

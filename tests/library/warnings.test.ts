@@ -1,7 +1,7 @@
 import postcss from 'postcss'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import * as gum from '../src/index'
-import cssGum from '../src/postcss'
+import * as gum from '../../src/index'
+import cssGum from '../../src/postcss'
 
 const notFinite = (argument: string) => `${argument} is not a finite number`
 const needsNumber = 'needs a number'
