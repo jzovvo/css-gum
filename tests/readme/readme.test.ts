@@ -13,6 +13,7 @@ describe('what the README check reads', () => {
     ['a media query', 'css', '@media (width < vq(768)) { a { top: 0 } }', 'vq(768)'],
     ['a selector', 'css', '.w-vq(300) { top: 0 }', 'vq(300)'],
     ['a style attribute', 'html', '<div style="width: vq(300)"></div>', 'vq(300)'],
+    ['an unclosed class', 'html', '<div class="w-[vwc(300]"></div>', 'vwc(300]'],
     ['a style element', 'html', '<style>a { width: vw (300) }</style>', 'vw (300)'],
     ['another attribute', 'html', '<img sizes="vq(300)" />', 'vq(300)'],
     ['the text of an element', 'html', '<code>vq(300)</code>', 'vq(300)'],

@@ -45,11 +45,13 @@ const parse = (css: string) => {
   }
 }
 
+const quoted = ({ prop, value }: Declaration) => `"${prop}: ${value}"`
+
 export const valuesInCss = (css: string) => {
   const written: Written[] = []
   parse(css).walkDecls((decl) => {
     for (const selector of selectorsOf(decl)) {
-      written.push({ selector, value: decl.value, source: `"${decl.prop}: ${decl.value}"` })
+      written.push({ selector, value: decl.value, source: quoted(decl) })
     }
   })
   return written
@@ -64,7 +66,7 @@ const valuesInDeclarationsAndApplies = (css: string) => {
   const written: Written[] = []
   parse(css).walk((node) => {
     if (node.type === 'decl') {
-      written.push({ selector: '', value: node.value, source: `"${node.prop}: ${node.value}"` })
+      written.push({ selector: '', value: node.value, source: quoted(node) })
     } else if (node.type === 'atrule' && node.name === 'apply') {
       written.push(...valuesInClassList(node.params, `"@apply ${node.params}"`))
     }
@@ -81,7 +83,7 @@ const callsAnywhere = (code: string, language: string): Written[] =>
   callsIn(underscoresAsSpaces(code.replace(/["']/g, ' '))).map(({ call }) => ({
     selector: '',
     value: call,
-    source: `a ${language} block`,
+    source: `a \`\`\`${language} block`,
   }))
 
 export const valuesInHtmlAndCssBlocks = (markdown: string) => [
