@@ -5,7 +5,9 @@ import { dirname, join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { problemsIn } from './output'
 import { projects } from './projects'
-import { readmes, readReadme } from './readme'
+import { setupsIn } from './setups'
+
+const readmes = ['README.md', 'README.zh-TW.md']
 
 const temp = mkdtempSync(join(tmpdir(), 'css-gum-readme-'))
 
@@ -16,9 +18,8 @@ const run = (cwd: string, command: string, args: string[]) => {
     env: { ...process.env, NODE_ENV: 'production', NEXT_TELEMETRY_DISABLED: '1' },
   })
   if (result.status !== 0) {
-    throw new Error(`${[command, ...args].join(' ')} failed\n${result.stdout}${result.stderr}`, {
-      cause: result.error,
-    })
+    const output = result.error ?? `${result.stdout}${result.stderr}`
+    throw new Error(`${[command, ...args].join(' ')} failed\n${output}`)
   }
   return result.stdout
 }
@@ -51,7 +52,7 @@ afterAll(() => {
   rmSync(temp, { recursive: true, force: true })
 })
 
-describe.each(projects)('$name', ({ name, packages, build, output, setUp }) => {
+describe.each(projects)('$name', ({ name, packages, build, output, files }) => {
   const directory = join(temp, name.replace(/\W+/g, '-'))
 
   beforeAll(() => {
@@ -65,12 +66,12 @@ describe.each(projects)('$name', ({ name, packages, build, output, setUp }) => {
     ])
   })
 
-  it.each(readmes)('works when set up as $file says', (readme) => {
-    const { files, written } = setUp(readReadme(readme))
+  it.each(readmes)('works when set up as %s says', (readme) => {
+    const markdown = readFileSync(new URL(`../../${readme}`, import.meta.url), 'utf8')
     rmSync(join(directory, output), { recursive: true, force: true })
-    write(directory, files)
+    write(directory, files(setupsIn(readme, markdown)))
     run(directory, join('node_modules/.bin', build[0]), build.slice(1))
 
-    expect(problemsIn(stylesheetsIn(join(directory, output)), written)).toEqual([])
+    expect(problemsIn(stylesheetsIn(join(directory, output)))).toEqual([])
   })
 })
