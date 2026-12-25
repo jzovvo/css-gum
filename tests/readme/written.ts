@@ -1,5 +1,5 @@
-import { cssCalls } from '../src/css-calls'
-import { replaceCalls } from '../src/replace-calls'
+import { cssCalls } from '../../src/css-calls'
+import { replaceCalls } from '../../src/replace-calls'
 import type { Written } from './readme'
 
 const gumCall = cssCalls()

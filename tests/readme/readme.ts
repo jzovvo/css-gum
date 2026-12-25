@@ -50,7 +50,7 @@ export const valuesInCss = (css: string) => {
 }
 
 export const readReadme = ({ file, install, usage }: (typeof readmes)[number]) => {
-  const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+  const text = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8')
 
   const section = (heading: string) => {
     const [, rest] = text.split(`\n## ${heading}\n`)
@@ -93,6 +93,10 @@ export const readReadme = ({ file, install, usage }: (typeof readmes)[number]) =
     plainCss: () => openingCss(true),
     cssExample: () => openingCss(false),
     htmlExamples: () => blocks(section(usage), 'html').join(''),
+    everyExample: () => [
+      ...blocks(text, 'html').flatMap(valuesInClasses),
+      ...blocks(text, 'css').flatMap(valuesInCss),
+    ],
   }
 }
 
