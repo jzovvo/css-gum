@@ -8,7 +8,7 @@ export const converted = (text: string) => replaceCalls(text, gumCall)
 const cssFunctions = new Set(['calc', 'clamp', 'max', 'min', 'var'])
 const isName = (token: string) => /\p{L}/u.test(token)
 
-const callsIn = (value: string) => {
+export const callsIn = (value: string) => {
   const calls: { name: string; call: string }[] = []
   replaceCalls(value, (name) => {
     if (!isName(name) || cssFunctions.has(name)) {
