@@ -65,6 +65,8 @@ npm install css-gum
 
 **2. 在 `postcss.config.mjs` 加上外掛**
 
+已經有 PostCSS 設定（例如 `postcss.config.js`）？別新增檔案，加進原本那一份，做法看下面的「本來就有 PostCSS 設定？」。
+
 ```js
 const config = {
   plugins: {
@@ -94,9 +96,11 @@ export default config
 }
 ```
 
+**之前開過 dev server？** 改完設定要重啟。用 Next.js 的，關掉之後先刪掉 `.next` 資料夾再開，不然可能還是舊的結果。
+
 **用 Vite（Vue 也算）？** 一樣先安裝，然後在專案根目錄（`vite.config.js` 旁邊）新增 `postcss.config.mjs`，內容就是第 2 步那一份。專案裡沒有 `@tailwindcss/postcss`（沒用 Tailwind，或 Tailwind 是用 `@tailwindcss/vite` 裝的）？把那一行拿掉。Vite 會自己讀這個檔。
 
-**這個 Vite 專案本來就有 PostCSS 設定？** 那就不要新增檔案，把 css-gum 加進原本那一份。Vite 只讀一份，其他的直接跳過，不會警告。原本那一份可能是 `postcss.config.*`、`.postcssrc*`、`package.json` 的 `postcss`，或 `vite.config.js` 的 `css.postcss`（有寫這個的話，只看它）。`plugins` 是物件的，加上 `'css-gum/postcss': {}`；是陣列的（`css.postcss` 一定是），照那個檔載入其他外掛的方式加：`require('css-gum/postcss')`，或 `import cssGum from 'css-gum/postcss'` 再放 `cssGum()`。
+**本來就有 PostCSS 設定？** 那就不要新增檔案，把 css-gum 加進原本那一份。Next.js 和 Vite 都只用一份，其他的直接跳過，不會警告。原本那一份可能是 `postcss.config.*`、`.postcssrc*` 或 `package.json` 的 `postcss`；Vite 還可能是 `vite.config.js` 的 `css.postcss`（有寫這個的話，只看它）。`plugins` 是物件的，加上 `'css-gum/postcss': {}`。是陣列的，Next.js 加字串 `'css-gum/postcss'`；Vite（`css.postcss` 一定是陣列）照那個檔載入其他外掛的方式加：`require('css-gum/postcss')`，或 `import cssGum from 'css-gum/postcss'` 再放 `cssGum()`。
 
 **Vite 開了 Lightning CSS 模式？** 這個模式不看 `postcss.config.mjs`。第 2 步改成在 `vite.config.js` 寫這段：
 
@@ -306,6 +310,8 @@ export default {
 ## 怎麼沒反應？
 
 先看終端機：參數寫錯會印 `[css-gum warn]`，頁面照樣打得開。名字打錯不會印，因為 css-gum 分不出那是不是別人的函數。
+
+**瀏覽器的開發者工具裡還是 `vw(300)`？** css-gum 沒有跑到。剛改過設定的話，先重啟 dev server；用 Next.js 的，關掉之後先刪掉 `.next` 資料夾再開。還是一樣，就檢查專案是不是用了另一份 PostCSS 設定，是的話[加進那一份](#怎麼裝)，再照同樣的方式重啟一次。
 
 **完全沒樣式？** 看看全域 CSS 有沒有 `--gum-draft`（用 `vh` 的話是 `--gum-draft-h`）。忘了寫，建置也不會報錯。
 
