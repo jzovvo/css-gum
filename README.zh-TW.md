@@ -30,11 +30,12 @@
 
 假設設計稿寬 1440：
 
-| 螢幕寬 | 實際寬度 |
-| ------ | -------- |
-| 1280   | 266.67px |
-| 1440   | 300px    |
-| 1920   | 400px    |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-dark.svg">
+    <img alt="1440 的稿寫 w-[vw(300)]，它的實際寬度：1280 寬的螢幕是 266.67px，1440 寬是 300px，1920 寬是 400px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-light.svg" width="100%">
+  </picture>
+</p>
 
 整個版面像口香糖一樣，跟著螢幕一起拉長縮短。
 
@@ -157,6 +158,13 @@ export default {
 
 1280 寬是 266.67px；1440 以上一直是 300px。
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-dark.svg">
+    <img alt="w-[vwc(300)] 的實際寬度：1280 寬的螢幕是 266.67px，1440 寬是 300px，1920 寬是 300px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-light.svg" width="100%">
+  </picture>
+</p>
+
 ### 超過稿寬還要放大一點，再停
 
 例如 1440 的稿，想讓 1920 的螢幕照樣滿版。在全域 CSS 加 `--gum-max`：
@@ -175,6 +183,13 @@ export default {
 
 同一個 `w-[vwc(300)]`：1440 寬是 300px，1920 和 2560 寬都是 400px。
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-dark.svg">
+    <img alt="加了 --gum-max: 1920，w-[vwc(300)] 的實際寬度：1440 寬的螢幕是 300px，1920 寬是 400px，2560 寬是 400px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-light.svg" width="100%">
+  </picture>
+</p>
+
 ### 封頂之後，東西要跟著版面走
 
 版面用 `vwc` 封頂置中後，貼在視窗邊算位置的東西會跟版面分家。改用 `vwe`：
@@ -186,12 +201,12 @@ export default {
 </div>
 ```
 
-| 螢幕寬 | 貼紙的 `left` |
-| ------ | ------------- |
-| 1280   | 88.89px       |
-| 1440   | 100px         |
-| 1920   | 340px         |
-| 2560   | 660px         |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-dark.svg">
+    <img alt="寫 left-[vwe(100)] 的貼紙，它的 left：1280 寬的螢幕是 88.89px，1440 寬是 100px，1920 寬是 340px，2560 寬是 660px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-light.svg" width="100%">
+  </picture>
+</p>
 
 版面沒有置中？用 `--gum-align` 說左邊分到多少空白：靠左是 `0`，靠右是 `1`，不寫是置中的 `0.5`。整站寫在 `:root`，只改一塊就寫在那一塊上：
 
