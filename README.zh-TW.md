@@ -337,7 +337,7 @@ export default {
 
 **stylelint 或 Biome 說 `vw(300)` 是 unknown value 或 unknown function？** 你沒寫錯。它們看的是 css-gum 換算之前的 CSS，要跟它們說哪些函數是 css-gum 的。
 
-stylelint：把這些規則加進你原本的設定檔（`extends` 照你原本的）：
+stylelint：把這些規則加進你原本的設定檔。`extends` 照你原本的；這兩條規則你原本就設過的話，留著你的清單，把 css-gum 的加進去，不要整條換掉：
 
 ```json
 {
@@ -351,6 +351,8 @@ stylelint：把這些規則加進你原本的設定檔（`extends` 照你原本�
   }
 }
 ```
+
+貼完之後，換 `v-bind()`、`theme()` 這些函數被說 unknown？你一樣沒寫錯：把它的名字加進兩條比對式（`…|lh|v-bind`；`--spacing()` 寫 `spacing`）。用 `names` 改過名字的函數也一樣（`…|lh|gw`）。
 
 Biome 要 2.4 以上，把這段加進 `biome.json`：
 
@@ -369,9 +371,7 @@ Biome 要 2.4 以上，把這段加進 `biome.json`：
 }
 ```
 
-Biome 只能一個一個列名字，這裡只列最常用的四個，用到別的（例如 `dvh`、`lh`）自己加進去。
-
-用 `names` 改過函數名字的，這裡也要換成新名字：Biome 改 `ignore` 清單，stylelint 兩條規則的比對式都加上去（`…|lh|gw`）。
+Biome 只能一個一個列名字，這裡只列最常用的四個，用到別的（例如 `dvh`、`lh`）自己加進去；用 `names` 改過名字的，換成新名字。
 
 ## 我在用 1.x
 
