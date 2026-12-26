@@ -1,6 +1,6 @@
 {
   "name": "css-gum",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Make your responsive designs stretch like gum: write the numbers from your design draft and get CSS values that scale with the viewport.",
   "keywords": [
     "css",
