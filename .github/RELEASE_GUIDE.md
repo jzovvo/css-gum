@@ -1,8 +1,8 @@
-# 📦 Release Guide
+# Release Guide
 
 Pushing a version tag starts `release.yml`. It runs `npm run release:check`, sends the package to npm's staging area with `npm stage publish`, and creates a **draft** GitHub Release. Nothing is public until you approve it on npm. The workflow signs in with npm Trusted Publishing, so it needs no npm token.
 
-## 🚀 Quick Release Commands
+## Quick Release Commands
 
 | Version Type | Command                 | When to Use                       |
 | ------------ | ----------------------- | --------------------------------- |
@@ -10,7 +10,7 @@ Pushing a version tag starts `release.yml`. It runs `npm run release:check`, sen
 | **Minor**    | `npm run release:minor` | New features, backward compatible |
 | **Major**    | `npm run release:major` | Breaking changes                  |
 
-## 🔄 Release Process
+## Release Process
 
 Before you start: your npm account has two-factor authentication (2FA) enabled, and you are on an up-to-date `master` with everything committed.
 
@@ -38,7 +38,7 @@ Run one of the commands above, whenever you want to release. It runs `npm run re
 
 ### 4. Approve on npm
 
-Decide whether this version should be public. If not, see [Not Publishing a Staged Version](#-not-publishing-a-staged-version).
+Decide whether this version should be public. If not, see [Not Publishing a Staged Version](#not-publishing-a-staged-version).
 
 On npmjs.com, open **Staged Packages**, review the version and its files, click **Approve**, and complete 2FA.
 
@@ -58,7 +58,7 @@ Only after step 4 succeeded, so that the release never announces a version peopl
 
 ✅ The release is no longer marked `Draft`.
 
-## 🛑 Not Publishing a Staged Version
+## Not Publishing a Staged Version
 
 1. Reject it on npm: **Staged Packages** → **Reject**, or `npm stage reject <stage-id>`. Both ask for 2FA.
 2. Delete the draft on the [releases page](https://github.com/jzovvo/css-gum/releases).
@@ -80,15 +80,15 @@ git tag vX.Y.Z
 git push origin master vX.Y.Z
 ```
 
-## 🔧 When the Workflow Fails
+## When the Workflow Fails
 
 Nothing becomes public. Open the failed step in the run's log.
 
 - **Checks or build failed:** nothing was sent to npm. Fix and commit on `master`, delete the tag as in item 3 above, then tag the same number again with the two commands just above.
-- **`Stage on npm` cannot authenticate (`ENEEDAUTH`):** check the [Trusted Publisher](#-trusted-publisher) settings, then choose **Re-run failed jobs**.
+- **`Stage on npm` cannot authenticate (`ENEEDAUTH`):** check the [Trusted Publisher](#trusted-publisher) settings, then choose **Re-run failed jobs**.
 - **`Draft GitHub Release` failed:** the version is already staged, so do not re-run the job. Create the draft yourself on the [releases page](https://github.com/jzovvo/css-gum/releases) (**Draft a new release** → choose the tag → **Save draft**), then continue with step 4.
 
-## 🔑 Trusted Publisher
+## Trusted Publisher
 
 This is already set up. You only need it when the workflow cannot authenticate, or after renaming the repository or `release.yml`.
 
@@ -106,7 +106,7 @@ To replace it, delete the entry and create a new one **right before a release**:
 
 ✅ After a successful `Stage on npm`, the entry shows `Status: Valid`.
 
-## 📝 Version Guidelines
+## Version Guidelines
 
 ### Patch Releases (0.0.X)
 
@@ -129,7 +129,7 @@ To replace it, delete the entry and create a new one **right before a release**:
 - Major architectural changes
 - Minimum Node.js version changes
 
-## 🚨 When a Published Release Has a Problem
+## When a Published Release Has a Problem
 
 Deprecate the bad version, then release a fix:
 
@@ -137,7 +137,7 @@ Deprecate the bad version, then release a fix:
 npm deprecate css-gum@X.Y.Z "Issue found, use A.B.C instead"
 ```
 
-## 📊 Release Monitoring
+## Release Monitoring
 
 Monitor releases through:
 
@@ -145,7 +145,7 @@ Monitor releases through:
 - **GitHub insights**: Repository → Insights → Traffic
 - **Issues/feedback**: Monitor GitHub issues after releases
 
-## 📚 Related Documentation
+## Related Documentation
 
 - [npm staged publishing](https://docs.npmjs.com/staged-publishing)
 - [npm trusted publishing](https://docs.npmjs.com/trusted-publishers)
