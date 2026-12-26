@@ -337,7 +337,7 @@ Look at the terminal first: wrong arguments, a setting with a unit such as `px` 
 
 **stylelint or Biome reports `vw(300)` as an unknown value or function?** Your CSS is fine. They read it before css-gum converts it, so tell them which functions are css-gum's.
 
-For stylelint, add these rules to the config you already have. Keep your own `extends`. If you already set one of these two rules, don't replace your list: add css-gum's pattern to it. In `ignoreProperties`, that means inside every entry you have (`["yours", "css-gum's"]`), followed by css-gum's `/.+/` entry if you have no `/.+/` of your own:
+For stylelint, add these rules to the config you already have. Keep your own `extends`. Already set one of these two rules? Add css-gum's pattern to your list instead of replacing it. In `ignoreProperties`, put it inside each of your entries (`["yours", "css-gum's"]`), then add css-gum's `/.+/` entry last, unless you have a `/.+/` one:
 
 ```json
 {
