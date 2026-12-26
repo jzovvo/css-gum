@@ -22,7 +22,7 @@ const namesMistakes = (
   byWrittenName: Map<string, GumName[]>,
 ) => [
   ...Object.keys(names)
-    .filter((key) => !(gumNames as readonly string[]).includes(key))
+    .filter((key) => !gumNames.some((name) => name === key))
     .map((key) => `css-gum has no function called ${JSON.stringify(key)}`),
   ...[...byWrittenName]
     .filter(([, functions]) => functions.length > 1)

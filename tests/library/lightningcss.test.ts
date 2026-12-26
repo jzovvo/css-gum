@@ -126,7 +126,7 @@ describe('names', () => {
     expect(visitor.css).not.toContain('gw(')
   })
 
-  it.each([
+  it.each<[Record<string, string>, string, string]>([
     [
       { vvw: 'gw' },
       'css-gum has no function called "vvw"',
@@ -135,9 +135,7 @@ describe('names', () => {
     [{ vw: 'vh' }, 'vw and vh share the name "vh"', `.a { width: vw(1); height: ${vh(1)} }`],
     [{ vw: 'gw', vh: 'gw' }, 'vw and vh share the name "gw"', '.a { width: vw(1); height: vh(1) }'],
   ])('warns once about %o and converts all the same', async (names, reason, expected) => {
-    const { visitor, plugin } = await compare('.a { width: vw(1); height: vh(1) }', {
-      names,
-    } as GumOptions)
+    const { visitor, plugin } = await compare('.a { width: vw(1); height: vh(1) }', { names })
 
     expect(visitor).toEqual(plugin)
     expect(visitor.css).toBe(print(expected, { minify: true }))
