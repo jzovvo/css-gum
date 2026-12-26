@@ -321,7 +321,7 @@ export default {
 
 ## Why is nothing happening?
 
-Look at the terminal first: a mistake in the arguments prints `[css-gum warn]`, and the page still opens. A misspelled name prints nothing, because css-gum cannot tell whether it is someone else's function.
+Look at the terminal first: wrong arguments, a setting with a unit such as `px` or `%` (`--gum-draft: 1440px`), and a setting name that is slightly off (`--gum-drafts: 1440`) print `[css-gum warn]`, and the page still opens. Not every typo does: a misspelled function name prints nothing, because css-gum cannot tell whether it is someone else's function, and some misspelled settings, such as `--gum-maxx`, print nothing either.
 
 **DevTools still shows `vw(300)`, or `gw(300)` after renaming?** css-gum did not run, or it still uses the old config. If you just changed the config, follow [After changing the config](#after-changing-the-config) first. Still the same? Check whether your project uses another PostCSS config. If it does, [add css-gum there](#how-do-i-install-it) and do the same again.
 
