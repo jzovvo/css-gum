@@ -130,6 +130,9 @@ describe('wrong settings in CSS, with both plugins', () => {
     ['--gum-allign: 50%', notRead('--gum-align')],
     ['--gum-drafts-h: 900', notRead('--gum-draft-h')],
     ['--gum-allign-h: 1', notRead('--gum-align-h')],
+    ['--gum-drafth: 900', notRead('--gum-draft-h')],
+    ['--gum-alignh: 1', notRead('--gum-align-h')],
+    ['--gum-draftH: 900px', notRead('--gum-draft-h')],
   ])('warns about %s', async (declaration, reason) => {
     expect(await run(`:root { ${declaration} }`)).toEqual(both(line(declaration, reason)))
   })

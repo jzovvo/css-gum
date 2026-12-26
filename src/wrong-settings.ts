@@ -55,6 +55,13 @@ const hasSwappedLetters = (written: string, real: string) =>
 const isOneLetterOff = (written: string, real: string) =>
   hasExtraLetter(written, real) || hasExtraLetter(real, written) || hasSwappedLetters(written, real)
 
+const meantBy = (name: string) => {
+  const hyphenated = name.replace(/h$/i, '-h')
+  return guessable.has(hyphenated)
+    ? hyphenated
+    : [...guessable.keys()].find((real) => isOneLetterOff(name, real))
+}
+
 const mistakeIn = (name: string, written: string) => {
   if (!name.startsWith('--gum-')) {
     return undefined
@@ -71,7 +78,7 @@ const mistakeIn = (name: string, written: string) => {
     return unit && `${name}: ${value}: ${advice(Number(amount), unit.toLowerCase())}`
   }
 
-  const meant = [...guessable.keys()].find((real) => isOneLetterOff(name, real))
+  const meant = meantBy(name)
   return meant && `${name}: ${value}: css-gum does not read this name, did you mean ${meant}?`
 }
 
