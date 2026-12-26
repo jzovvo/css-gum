@@ -18,17 +18,17 @@ Before you start: your npm account has two-factor authentication (2FA) enabled, 
 
 In `CHANGELOG.md`, put this version's changes under `## [X.Y.Z] - YYYY-MM-DD`. If there is an `## [Unreleased]` heading, rename it. Commit the change: the release commands do not touch this file, and they stop when something is uncommitted.
 
-✅ The first version heading in `CHANGELOG.md` is the version you are about to release.
+Check: The first version heading in `CHANGELOG.md` is the version you are about to release.
 
 ### 2. Push the version tag
 
 Run one of the commands above, whenever you want to release. It runs `npm run release:check`, bumps the version, commits, tags `vX.Y.Z`, and pushes `master` together with **all** your local tags.
 
-✅ A `Release` run for `vX.Y.Z` appears under [GitHub Actions](https://github.com/jzovvo/css-gum/actions).
+Check: A `Release` run for `vX.Y.Z` appears under [GitHub Actions](https://github.com/jzovvo/css-gum/actions).
 
 ### 3. Wait for the workflow
 
-✅ All of these are true:
+Check that all of these are true:
 
 - The run is green.
 - The **Staged Packages** tab in your npmjs.com account settings lists `css-gum` `X.Y.Z`.
@@ -50,13 +50,13 @@ npm stage download <stage-id>   # optional: inspect the tarball
 npm stage approve <stage-id>    # asks for 2FA
 ```
 
-✅ `npm view css-gum version` prints `X.Y.Z`.
+Check: `npm view css-gum version` prints `X.Y.Z`.
 
 ### 5. Publish the GitHub Release
 
 Only after step 4 succeeded, so that the release never announces a version people cannot install. On the [releases page](https://github.com/jzovvo/css-gum/releases), edit the draft, check the notes, and click **Publish release**.
 
-✅ The release is no longer marked `Draft`.
+Check: The release is no longer marked `Draft`.
 
 ## Not Publishing a Staged Version
 
@@ -69,7 +69,7 @@ Only after step 4 succeeded, so that the release never announces a version peopl
    git tag -d vX.Y.Z
    ```
 
-✅ The version is gone from **Staged Packages**, and the draft and the tag are gone from GitHub.
+Check: The version is gone from **Staged Packages**, and the draft and the tag are gone from GitHub.
 
 **Releasing again:** `package.json` on `master` still says `X.Y.Z`, so the release commands move on to the next number. After a rejected `2.0.0`, `release:major` would give `3.0.0`; use `release:patch` to get `2.0.1`.
 
@@ -104,7 +104,7 @@ On npmjs.com, go to the `css-gum` package → Settings → Trusted publishing. T
 
 To replace it, delete the entry and create a new one **right before a release**: a new entry expires if nothing is staged or published with it within 2 days. npm does not check the values when you save them. A mistake only shows up when the workflow runs.
 
-✅ After a successful `Stage on npm`, the entry shows `Status: Valid`.
+Check: After a successful `Stage on npm`, the entry shows `Status: Valid`.
 
 ## Version Guidelines
 
