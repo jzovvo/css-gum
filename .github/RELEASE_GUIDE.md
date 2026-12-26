@@ -14,23 +14,11 @@ Pushing a version tag starts `release.yml`. It runs `npm run release:check`, sen
 
 Before you start: your npm account has two-factor authentication (2FA) enabled, and you are on an up-to-date `master` with everything committed.
 
-### 1. Set up the Trusted Publisher (first release with this flow only)
+### 1. Update the changelog
 
-Do this on npmjs.com **right before step 2, not earlier**: the configuration expires if no publish succeeds within 2 days.
+In `CHANGELOG.md`, put this version's changes under `## [X.Y.Z] - YYYY-MM-DD`. If there is an `## [Unreleased]` heading, rename it. Commit the change: the release commands do not touch this file, and they stop when something is uncommitted.
 
-Go to the `css-gum` package → Settings → Trusted publishing, choose **GitHub Actions**, and fill in:
-
-| Field                | Value                                                                           |
-| -------------------- | ------------------------------------------------------------------------------- |
-| Organization or user | `jzovvo`                                                                        |
-| Repository           | `css-gum`                                                                       |
-| Workflow filename    | `release.yml`                                                                   |
-| Environment name     | leave empty                                                                     |
-| Allowed actions      | staged publishing only: leave `npm publish` and `npm dist-tag` **not** selected |
-
-npm does not check these values when you save them. A mistake only shows up in step 3. npm's documentation does not say whether staging alone counts as a successful publish, so finish step 4 within the 2 days too.
-
-If the 2 days run out, delete the expired configuration and create it again.
+✅ The first version heading in `CHANGELOG.md` is the version you are about to release.
 
 ### 2. Push the version tag
 
@@ -70,12 +58,6 @@ Only after step 4 succeeded, so that the release never announces a version peopl
 
 ✅ The release is no longer marked `Draft`.
 
-### 6. Delete the old token (after the first successful release only)
-
-In the GitHub repository, go to Settings → Secrets and variables → Actions and delete `NPM_TOKEN`.
-
-✅ `NPM_TOKEN` is no longer listed.
-
 ## 🛑 Not Publishing a Staged Version
 
 1. Reject it on npm: **Staged Packages** → **Reject**, or `npm stage reject <stage-id>`. Both ask for 2FA.
@@ -103,8 +85,26 @@ git push origin master vX.Y.Z
 Nothing becomes public. Open the failed step in the run's log.
 
 - **Checks or build failed:** nothing was sent to npm. Fix and commit on `master`, delete the tag as in item 3 above, then tag the same number again with the two commands just above.
-- **`Stage on npm` cannot authenticate (`ENEEDAUTH`):** compare the Trusted Publisher fields with step 1 (they are case-sensitive; to change them, delete the configuration and create a new one), or recreate it if it expired. Then choose **Re-run failed jobs**.
+- **`Stage on npm` cannot authenticate (`ENEEDAUTH`):** check the [Trusted Publisher](#-trusted-publisher) settings, then choose **Re-run failed jobs**.
 - **`Draft GitHub Release` failed:** the version is already staged, so do not re-run the job. Create the draft yourself on the [releases page](https://github.com/jzovvo/css-gum/releases) (**Draft a new release** → choose the tag → **Save draft**), then continue with step 4.
+
+## 🔑 Trusted Publisher
+
+This is already set up. You only need it when the workflow cannot authenticate, or after renaming the repository or `release.yml`.
+
+On npmjs.com, go to the `css-gum` package → Settings → Trusted publishing. The **GitHub Actions** entry must have exactly these values (they are case-sensitive):
+
+| Field                | Value                                                                           |
+| -------------------- | ------------------------------------------------------------------------------- |
+| Organization or user | `jzovvo`                                                                        |
+| Repository           | `css-gum`                                                                       |
+| Workflow filename    | `release.yml`                                                                   |
+| Environment name     | leave empty                                                                     |
+| Allowed actions      | staged publishing only: leave `npm publish` and `npm dist-tag` **not** selected |
+
+To replace it, delete the entry and create a new one **right before a release**: a new entry expires if nothing is staged or published with it within 2 days. npm does not check the values when you save them. A mistake only shows up when the workflow runs.
+
+✅ After a successful `Stage on npm`, the entry shows `Status: Valid`.
 
 ## 📝 Version Guidelines
 
