@@ -2,7 +2,7 @@ import type { Token, TokenOrValue } from 'lightningcss'
 
 const shortestFloat32 = (value: number, precision = 1): number => {
   const rounded = Number(value.toPrecision(precision))
-  return Math.fround(rounded) === Math.fround(value)
+  return Number.isNaN(value) || Math.fround(rounded) === Math.fround(value)
     ? rounded
     : shortestFloat32(value, precision + 1)
 }
