@@ -198,6 +198,8 @@ describe('wrong settings in CSS, with both plugins', () => {
     '--gum-drafth-: 900',
     '--my-gum-draft: 1440px',
     '--gumdraft: 1440',
+    '--gm-draft: 1440',
+    '--gum--draft: 1440',
   ])('says nothing about %s', async (declaration) => {
     expect(await run(`:root { ${declaration} }`)).toEqual(both())
   })
