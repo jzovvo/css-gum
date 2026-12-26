@@ -371,7 +371,7 @@ Biome 要 2.4 以上，把這段加進 `biome.json`：
 
 Biome 只能一個一個列名字，這裡只列最常用的四個，用到別的（例如 `dvh`、`lh`）自己加進去。
 
-用 `names` 改過函數名字的，新名字也要加：Biome 加進 `ignore` 清單，stylelint 兩條規則的比對式都加（`…|lh|gw`）。
+用 `names` 改過函數名字的，這裡也要換成新名字：Biome 改 `ignore` 清單，stylelint 兩條規則的比對式都加上去（`…|lh|gw`）。
 
 ## 我在用 1.x
 

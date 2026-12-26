@@ -371,7 +371,7 @@ For Biome 2.4 or later, add this to your `biome.json`:
 
 Biome takes names one by one, so only the four most used are listed. Add any other you use, such as `dvh` or `lh`.
 
-Renamed a function with `names`? Add the new name too: to the `ignore` list for Biome, and to both patterns for stylelint (`…|lh|gw`).
+Renamed a function with `names`? Use the new name here too: swap it into the `ignore` list for Biome, and add it to both patterns for stylelint (`…|lh|gw`).
 
 ## I am on 1.x
 
