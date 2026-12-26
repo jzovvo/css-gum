@@ -1,26 +1,17 @@
-<p align="center">
+<h3 align="center">
   <picture>
-    <img alt="css-gum" src="./logo.png" width="350" style="max-width: 100%;">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/logo-dark.svg">
+    <img alt="css-gum" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/logo-light.svg" width="100%">
   </picture>
-</p>
-
-<h1 align="center">css-gum</h1>
+</h3>
 
 <p align="center">
-  <a href="https://github.com/jzovvo/css-gum/actions/workflows/test.yml">
-    <img src="https://github.com/jzovvo/css-gum/actions/workflows/test.yml/badge.svg?branch=master" alt="Test"/>
-  </a>
-  <a href="https://codecov.io/gh/jzovvo/css-gum">
-    <img src="https://codecov.io/gh/jzovvo/css-gum/branch/master/graph/badge.svg" alt="codecov"/>
-  </a>
-  <a href="https://www.npmjs.com/package/css-gum">
-    <img src="https://badge.fury.io/js/css-gum.svg" alt="npm version"/>
-  </a>
+  <a href="https://www.npmjs.com/package/css-gum"><img src="https://img.shields.io/npm/v/css-gum?style=flat-square&labelColor=3d3d3d&color=DC6845" alt="npm version"/></a>
+  <a href="https://github.com/jzovvo/css-gum/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jzovvo/css-gum/test.yml?branch=master&label=test&style=flat-square&labelColor=3d3d3d&color=DC6845" alt="Test"/></a>
+  <a href="https://codecov.io/gh/jzovvo/css-gum"><img src="https://img.shields.io/codecov/c/github/jzovvo/css-gum/master?style=flat-square&labelColor=3d3d3d&color=DC6845" alt="codecov"/></a>
 </p>
 
-[English](./README.md)
-
----
+<p align="center"><a href="./README.md">English</a> · 繁體中文</p>
 
 **稿上量到 300，就寫 300。**
 
@@ -30,11 +21,12 @@
 
 假設設計稿寬 1440：
 
-| 螢幕寬 | 實際寬度 |
-| ------ | -------- |
-| 1280   | 266.67px |
-| 1440   | 300px    |
-| 1920   | 400px    |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-dark.svg">
+    <img alt="1440 的稿寫 w-[vw(300)]，它的實際寬度：1280 寬的螢幕是 266.67px，1440 寬是 300px，1920 寬是 400px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-light.svg" width="100%">
+  </picture>
+</p>
 
 整個版面像口香糖一樣，跟著螢幕一起拉長縮短。
 
@@ -161,6 +153,13 @@ export default {
 
 1280 寬是 266.67px；1440 以上一直是 300px。
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-dark.svg">
+    <img alt="w-[vwc(300)] 的實際寬度：1280 寬的螢幕是 266.67px，1440 寬是 300px，1920 寬是 300px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-light.svg" width="100%">
+  </picture>
+</p>
+
 ### 超過稿寬還要放大一點，再停
 
 例如 1440 的稿，想讓 1920 的螢幕照樣滿版。在全域 CSS 加 `--gum-max`：
@@ -179,6 +178,13 @@ export default {
 
 同一個 `w-[vwc(300)]`：1440 寬是 300px，1920 和 2560 寬都是 400px。
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-dark.svg">
+    <img alt="加了 --gum-max: 1920，w-[vwc(300)] 的實際寬度：1440 寬的螢幕是 300px，1920 寬是 400px，2560 寬是 400px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-light.svg" width="100%">
+  </picture>
+</p>
+
 ### 封頂之後，東西要跟著版面走
 
 版面用 `vwc` 封頂置中後，貼在視窗邊算位置的東西會跟版面分家。改用 `vwe`：
@@ -190,12 +196,12 @@ export default {
 </div>
 ```
 
-| 螢幕寬 | 貼紙的 `left` |
-| ------ | ------------- |
-| 1280   | 88.89px       |
-| 1440   | 100px         |
-| 1920   | 340px         |
-| 2560   | 660px         |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-dark.svg">
+    <img alt="寫 left-[vwe(100)] 的貼紙，它的 left：1280 寬的螢幕是 88.89px，1440 寬是 100px，1920 寬是 340px，2560 寬是 660px。" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-light.svg" width="100%">
+  </picture>
+</p>
 
 版面沒有置中？用 `--gum-align` 說左邊分到多少空白：靠左是 `0`，靠右是 `1`，不寫是置中的 `0.5`。整站寫在 `:root`，只改一塊就寫在那一塊上：
 
@@ -349,8 +355,8 @@ v2 的寫法不相容，舊專案可以留在 1.4.3（`npm install css-gum@1.4.3
 - 問題：[Issues](https://github.com/jzovvo/css-gum/issues)、[Mail](mailto:jzovvo@gmail.com)、[Site](https://jzovvo.dev)
 - 覺得好用，請我喝杯咖啡：
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5A16)](https://ko-fi.com/jzovvo)
-[![Portaly](https://img.shields.io/badge/Portaly-請我吃一頓愛珍食-862983)](https://portaly.cc/jzovvo/support)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy_me_a_coffee-DC6845?style=flat-square&labelColor=3d3d3d)](https://ko-fi.com/jzovvo)
+[![Portaly](https://img.shields.io/badge/Portaly-%E8%AB%8B%E6%88%91%E5%90%83%E4%B8%80%E9%A0%93%E6%84%9B%E7%8F%8D%E9%A3%9F-DC6845?style=flat-square&labelColor=3d3d3d)](https://portaly.cc/jzovvo/support)
 
 ## License
 

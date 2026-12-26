@@ -1,26 +1,17 @@
-<p align="center">
+<h3 align="center">
   <picture>
-    <img alt="css-gum" src="./logo.png" width="350" style="max-width: 100%;">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/logo-dark.svg">
+    <img alt="css-gum" src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/logo-light.svg" width="100%">
   </picture>
-</p>
-
-<h1 align="center">css-gum</h1>
+</h3>
 
 <p align="center">
-  <a href="https://github.com/jzovvo/css-gum/actions/workflows/test.yml">
-    <img src="https://github.com/jzovvo/css-gum/actions/workflows/test.yml/badge.svg?branch=master" alt="Test"/>
-  </a>
-  <a href="https://codecov.io/gh/jzovvo/css-gum">
-    <img src="https://codecov.io/gh/jzovvo/css-gum/branch/master/graph/badge.svg" alt="codecov"/>
-  </a>
-  <a href="https://www.npmjs.com/package/css-gum">
-    <img src="https://badge.fury.io/js/css-gum.svg" alt="npm version"/>
-  </a>
+  <a href="https://www.npmjs.com/package/css-gum"><img src="https://img.shields.io/npm/v/css-gum?style=flat-square&labelColor=3d3d3d&color=DC6845" alt="npm version"/></a>
+  <a href="https://github.com/jzovvo/css-gum/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/jzovvo/css-gum/test.yml?branch=master&label=test&style=flat-square&labelColor=3d3d3d&color=DC6845" alt="Test"/></a>
+  <a href="https://codecov.io/gh/jzovvo/css-gum"><img src="https://img.shields.io/codecov/c/github/jzovvo/css-gum/master?style=flat-square&labelColor=3d3d3d&color=DC6845" alt="codecov"/></a>
 </p>
 
-[繁體中文](./README.zh-TW.md)
-
----
+<p align="center">English · <a href="./README.zh-TW.md">繁體中文</a></p>
 
 **Measure 300 on the design, write 300.**
 
@@ -30,11 +21,12 @@
 
 Say the design draft is 1440 wide:
 
-| Screen width | Actual width |
-| ------------ | ------------ |
-| 1280         | 266.67px     |
-| 1440         | 300px        |
-| 1920         | 400px        |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-dark.svg">
+    <img alt="Actual width of w-[vw(300)] on a 1440 design: 266.67px on a 1280 screen, 300px on a 1440 screen, 400px on a 1920 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/scale-light.svg" width="100%">
+  </picture>
+</p>
 
 The whole layout stretches and shrinks with the screen, like a piece of gum.
 
@@ -161,6 +153,13 @@ Then write straight in a CSS file:
 
 266.67px at 1280; 300px from 1440 up.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-dark.svg">
+    <img alt="Actual width of w-[vwc(300)]: 266.67px on a 1280 screen, 300px on a 1440 screen, 300px on a 1920 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/cap-light.svg" width="100%">
+  </picture>
+</p>
+
 ### Grow past the design width, then stop
 
 Say the design is 1440 and a 1920 screen should still be filled edge to edge. Add `--gum-max` to your global CSS:
@@ -179,6 +178,13 @@ Say the design is 1440 and a 1920 screen should still be filled edge to edge. Ad
 
 The same `w-[vwc(300)]`: 300px at 1440, 400px at both 1920 and 2560.
 
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-dark.svg">
+    <img alt="Actual width of w-[vwc(300)] with --gum-max: 1920: 300px on a 1440 screen, 400px on a 1920 screen, 400px on a 2560 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/max-light.svg" width="100%">
+  </picture>
+</p>
+
 ### Keep things with the layout after it stops growing
 
 Once the layout is capped with `vwc` and centered, anything positioned from the window edge drifts away from it. Use `vwe`:
@@ -190,12 +196,12 @@ Once the layout is capped with `vwc` and centered, anything positioned from the 
 </div>
 ```
 
-| Screen width | The sticker's `left` |
-| ------------ | -------------------- |
-| 1280         | 88.89px              |
-| 1440         | 100px                |
-| 1920         | 340px                |
-| 2560         | 660px                |
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-dark.svg">
+    <img alt="The sticker's left with left-[vwe(100)]: 88.89px on a 1280 screen, 100px on a 1440 screen, 340px on a 1920 screen, 660px on a 2560 screen." src="https://raw.githubusercontent.com/jzovvo/css-gum/HEAD/.github/assets/edge-light.svg" width="100%">
+  </picture>
+</p>
 
 Layout not centered? `--gum-align` says how much of the spare room goes to the left: `0` for a left-aligned layout, `1` for right-aligned, and `0.5` (centered) if you leave it out. Set it on `:root` for the whole site, or on one block to change only that block:
 
@@ -349,8 +355,8 @@ Watch out for one thing: a number without a breakpoint. On phones, 1.x `vw1(50)`
 - Problems: [Issues](https://github.com/jzovvo/css-gum/issues), [Mail](mailto:jzovvo@gmail.com), [Site](https://jzovvo.dev)
 - If it helps you, buy me a coffee:
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5A16)](https://ko-fi.com/jzovvo)
-[![Portaly](https://img.shields.io/badge/Portaly-請我吃一頓愛珍食-862983)](https://portaly.cc/jzovvo/support)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Buy_me_a_coffee-DC6845?style=flat-square&labelColor=3d3d3d)](https://ko-fi.com/jzovvo)
+[![Portaly](https://img.shields.io/badge/Portaly-%E8%AB%8B%E6%88%91%E5%90%83%E4%B8%80%E9%A0%93%E6%84%9B%E7%8F%8D%E9%A3%9F-DC6845?style=flat-square&labelColor=3d3d3d)](https://portaly.cc/jzovvo/support)
 
 ## License
 
