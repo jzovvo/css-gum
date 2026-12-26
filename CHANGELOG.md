@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Wrong settings in CSS print `[css-gum warn]`: a setting with a CSS length unit or `%` (`--gum-draft: 1440px`), and a number given to a name that has one letter too many, one too few or two swapped compared with `--gum-draft`, `--gum-align` or their `-h` forms (`--gum-drafts: 1440`). Other typos, such as `--gum-maxx`, print nothing. The build does not fail and the CSS is the same
+- A `[css-gum warn]` when the `names` option renames a function css-gum does not have, or gives two functions the same name. The CSS you get is the same as before
 
 ## [2.0.0] - 2026-12-26
 
