@@ -337,7 +337,7 @@ Look at the terminal first: wrong arguments, a setting with a unit such as `px` 
 
 **stylelint or Biome reports `vw(300)` as an unknown value or function?** Your CSS is fine. They read it before css-gum converts it, so tell them which functions are css-gum's.
 
-For stylelint, add these rules to the config you already have. Keep your own `extends`. Already set one of these two rules? Add css-gum's pattern to your list instead of replacing it. In `ignoreProperties`, put it inside each of your entries (`["yours", "css-gum's"]`), then add css-gum's `/.+/` entry last, unless you have a `/.+/` one:
+For stylelint, add these rules to the config you already have, and keep your own `extends`:
 
 ```json
 {
@@ -351,6 +351,8 @@ For stylelint, add these rules to the config you already have. Keep your own `ex
   }
 }
 ```
+
+Only if you already set one of these two rules: don't replace your list, add css-gum's pattern to it. In `ignoreProperties`, add it to each of your entries (`["yours", "css-gum's"]`). If you have no `/.+/` entry, put css-gum's after them.
 
 After adding them, is a correctly spelled function that is not css-gum's, such as `v-bind()` or `theme()`, reported as unknown? That is not your mistake either: add its name to both patterns (`…|lh|v-bind`, and `spacing` for `--spacing()`). Same for a function renamed with `names` (`…|lh|gw`).
 

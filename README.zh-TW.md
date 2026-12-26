@@ -337,7 +337,7 @@ export default {
 
 **stylelint 或 Biome 說 `vw(300)` 是 unknown value 或 unknown function？** 你沒寫錯。它們看的是 css-gum 換算之前的 CSS，要跟它們說哪些函數是 css-gum 的。
 
-stylelint：把這些規則加進你原本的設定檔。`extends` 照你原本的。這兩條規則你原本就設過的話，別整條換掉，把 css-gum 的比對式加進你的清單：`ignoreProperties` 要加進原本的每一項（`["你的", "css-gum 的"]`），沒有 `/.+/` 這一項的話，最後面再接上 css-gum 的那一項：
+stylelint：把這些規則加進你原本的設定檔，`extends` 照你原本的：
 
 ```json
 {
@@ -351,6 +351,8 @@ stylelint：把這些規則加進你原本的設定檔。`extends` 照你原本�
   }
 }
 ```
+
+這兩條規則你原本就設過才要看：別整條換掉，把 css-gum 的比對式加進你的清單。`ignoreProperties` 是你的每一項都要加（`["你的", "css-gum 的"]`）；沒有 `/.+/` 這一項的話，再把 css-gum 那一項接在後面。
 
 貼完之後，不是 css-gum 的函數、名字也沒打錯（例如 `v-bind()`、`theme()`），卻被說 unknown？你一樣沒寫錯：把它的名字加進兩條比對式（`…|lh|v-bind`；`--spacing()` 寫 `spacing`）。用 `names` 改過名字的函數也一樣（`…|lh|gw`）。
 
