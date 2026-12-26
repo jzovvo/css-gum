@@ -335,6 +335,44 @@ Look at the terminal first: wrong arguments, a setting with a unit such as `px` 
 
 **Fixed it, but the warning keeps coming?** Tailwind holds on to old classes during development. Restart the dev server.
 
+**stylelint or Biome reports `vw(300)` as an unknown value or function?** Your CSS is fine. They read it before css-gum converts it, so tell them which functions are css-gum's.
+
+For stylelint, add these rules to the config you already have (keep your own `extends`):
+
+```json
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "declaration-property-value-no-unknown": [
+      true,
+      { "ignoreProperties": { "/.+/": "/\\b([dls]?v[wh][ce]?|percent|em|lh)\\(/" } }
+    ],
+    "function-no-unknown": [true, { "ignoreFunctions": ["/^([dls]?v[wh][ce]?|percent|em|lh)$/"] }]
+  }
+}
+```
+
+For Biome 2.4 or later, add this to your `biome.json`:
+
+```json
+{
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnknownFunction": {
+          "level": "error",
+          "options": { "ignore": ["vw", "vwc", "vwe", "percent"] }
+        }
+      }
+    }
+  }
+}
+```
+
+Biome takes names one by one, so only the four most used are listed. Add any other you use, such as `dvh` or `lh`.
+
+Renamed a function with `names`? Use the new name here too: swap it into the `ignore` list for Biome, and add it to both patterns for stylelint (`…|lh|gw`).
+
 ## I am on 1.x
 
 v2 is not compatible. Older projects can stay on 1.4.3 (`npm install css-gum@1.4.3`), documented in the [1.4.3 README](https://github.com/jzovvo/css-gum/blob/v1.4.3/README.md).
