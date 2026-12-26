@@ -3,6 +3,7 @@ import postcss from 'postcss'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import type { GumOptions } from '../../src/css-calls'
 import { gumNames } from '../../src/formulas'
+import { vh, vw } from '../../src/index'
 import cssGumLightningcss from '../../src/lightningcss'
 import cssGumPostcss from '../../src/postcss'
 
@@ -106,9 +107,27 @@ it.each(['vw(#fff)', 'vw(45deg)'])('keeps %s, which it cannot convert, as writte
   expect(print(css, { visitor: cssGumLightningcss() })).toBe(print(css))
 })
 
+it.each(['0e99912', '0e999%', '0e999px', '0e999foo', 'var(--a, 0e999)', 'f(0e999)'])(
+  'leaves a custom property holding %s as it is, without a warning',
+  (value) => {
+    const css = `:root { --commit: ${value} }`
+
+    expect(print(css, { visitor: cssGumLightningcss() })).toBe(print(css))
+    expect(takeWarnings()).toEqual([])
+  },
+)
+
+it.each(['vw(0e999)', 'vw(300, 0e999px)', 'percent(0e999%, 1)'])(
+  'does not fail the build on %s',
+  (call) => {
+    expect(() => print(`.a { width: ${call} }`, { visitor: cssGumLightningcss() })).not.toThrow()
+  },
+)
+
 it('has types that fit the visitor option of another lightningcss version', () => {
   interface OtherVersionVisitor {
     Function?: (call: { name: string; arguments: 'changed-later'[] }) => void | { raw: string }
+    Declaration?: { custom?: (property: { name: string; value: 'changed-later'[] }) => void }
   }
 
   expectTypeOf(cssGumLightningcss()).toExtend<OtherVersionVisitor>()
@@ -123,6 +142,32 @@ describe('names', () => {
     expect(visitor).toEqual(plugin)
     expect(visitor.css).toContain('vw(300)')
     expect(visitor.css).not.toContain('gw(')
+  })
+
+  it.each<[Record<string, string>, string, string]>([
+    [
+      { vvw: 'gw' },
+      'css-gum has no function called "vvw"',
+      `.a { width: ${vw(1)}; height: ${vh(1)} }`,
+    ],
+    [{ vw: 'vh' }, 'vw and vh share the name "vh"', `.a { width: vw(1); height: ${vh(1)} }`],
+    [{ vw: 'gw', vh: 'gw' }, 'vw and vh share the name "gw"', '.a { width: vw(1); height: vh(1) }'],
+  ])('warns once about %o and converts all the same', async (names, reason, expected) => {
+    const { visitor, plugin } = await compare('.a { width: vw(1); height: vh(1) }', { names })
+
+    expect(visitor).toEqual(plugin)
+    expect(visitor.css).toBe(print(expected, { minify: true }))
+    expect(visitor.warnings).toEqual([expect.stringContaining(`names option: ${reason}`)])
+  })
+
+  it('lets two functions swap names without a warning', async () => {
+    const { visitor, plugin } = await compare('.a { width: vw(1); height: vh(1) }', {
+      names: { vw: 'vh', vh: 'vw' },
+    })
+
+    expect(visitor).toEqual(plugin)
+    expect(visitor.css).toBe(print(`.a { width: ${vh(1)}; height: ${vw(1)} }`, { minify: true }))
+    expect(visitor.warnings).toEqual([])
   })
 
   it('warns with the name that was written', async () => {

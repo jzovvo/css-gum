@@ -31,14 +31,19 @@ const fromNumbers =
     return convert(first, second)
   }
 
+type Axis = '' | '-h'
+
 interface ViewportTerms {
   value: number
   unit: string
   size: number | string
   stop: string
-  axis: string
+  axis: Axis
 }
 type ViewportCss = (terms: ViewportTerms) => string
+
+export const settingName = (setting: 'draft' | 'max' | 'align', axis: Axis) =>
+  `--gum-${setting}${axis}`
 
 const cappedTerm = ({ value, unit, size, stop }: ViewportTerms) =>
   `${value} * min(100${unit}, ${stop}) / ${size}`
@@ -47,7 +52,7 @@ const scaled: ViewportCss = ({ value, unit, size }) => `calc(${value} * 100${uni
 const capped: ViewportCss = (terms) => `calc(${cappedTerm(terms)})`
 const offsetAndCapped: ViewportCss = (terms) => {
   const { unit, stop, axis } = terms
-  const offset = `max(0px, 100${unit} - ${stop}) * var(--gum-align${axis}, 0.5)`
+  const offset = `max(0px, 100${unit} - ${stop}) * var(${settingName('align', axis)}, 0.5)`
   return `calc(${offset} + ${cappedTerm(terms)})`
 }
 
@@ -72,14 +77,14 @@ export type ViewportName =
 export type RatioName = (typeof ratios)[number][0]
 export type GumName = ViewportName | RatioName
 
-const viewportFormula = (unit: string, axis: string, toCss: ViewportCss) =>
+const viewportFormula = (unit: string, axis: Axis, toCss: ViewportCss) =>
   fromNumbers(1, (value, draft) => {
     if (draft !== undefined && draft <= 0) {
       return { reason: 'the draft size must be greater than 0' }
     }
 
-    const size = draft ?? `var(--gum-draft${axis})`
-    const stop = `${draft ?? `var(--gum-max${axis}, ${size})`} * 1px`
+    const size = draft ?? `var(${settingName('draft', axis)})`
+    const stop = `${draft ?? `var(${settingName('max', axis)}, ${size})`} * 1px`
     return { css: toCss({ value, unit, size, stop, axis }) }
   })
 

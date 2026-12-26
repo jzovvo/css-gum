@@ -1,6 +1,8 @@
+import { transform } from 'lightningcss'
 import postcss from 'postcss'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as gum from '../../src/index'
+import cssGumLightningcss from '../../src/lightningcss'
 import cssGum from '../../src/postcss'
 
 const notFinite = (argument: string) => `${argument} is not a finite number`
@@ -82,5 +84,126 @@ describe('wrong arguments in CSS, with the PostCSS plugin', () => {
       expect(warn.mock.calls).toEqual([[line(call, reason)]])
       warn.mockClear()
     }
+  })
+})
+
+describe('wrong settings in CSS, with both plugins', () => {
+  const run = async (css: string) => {
+    const print = (visitor?: ReturnType<typeof cssGumLightningcss>) =>
+      transform({ filename: 'a.css', code: Buffer.from(css), visitor }).code.toString()
+    const takeWarnings = () => warn.mock.calls.splice(0).map(([message]) => String(message))
+
+    expect(print(cssGumLightningcss())).toBe(print())
+    const visitor = takeWarnings()
+    const result = await postcss([cssGum()]).process(css, { from: undefined })
+    expect(result.css).toBe(css)
+    expect(result.warnings()).toEqual([])
+    return { visitor, plugin: takeWarnings() }
+  }
+
+  const both = (...lines: string[]) => ({ visitor: lines, plugin: lines })
+
+  const noUnit = (number: string) => `write ${number}, without a unit`
+  const needs = (meaning: string, example: string) =>
+    `write the ${meaning} as a number without a unit, such as ${example}`
+  const needsShare = 'write a number from 0 to 1 without a unit, such as 0.5'
+  const notRead = (meant: string) => `css-gum does not read this name, did you mean ${meant}?`
+
+  it.each([
+    ['--gum-draft: 1440px', noUnit('1440')],
+    ['--gum-max: 1920px', noUnit('1920')],
+    ['--gum-draft-h: 900px', noUnit('900')],
+    ['--gum-max-h: 1080px', noUnit('1080')],
+    ['--gum-align: 50%', noUnit('0.5')],
+    ['--gum-align-h: 33.3%', noUnit('0.333')],
+    ['--gum-draft: 50%', needs('design width', '1440')],
+    ['--gum-max: 100vw', needs('stop width', '1920')],
+    ['--gum-draft-h: 56.25rem', needs('design height', '900')],
+    ['--gum-max-h: 0px', needs('stop height', '1080')],
+    ['--gum-draft: -1440px', needs('design width', '1440')],
+    ['--gum-align: 150%', needsShare],
+    ['--gum-align: -50%', needsShare],
+    ['--gum-align: 1px', needsShare],
+    ['--gum-drafts: 1440', notRead('--gum-draft')],
+    ['--gum-darft: 1440', notRead('--gum-draft')],
+    ['--gum-draf: 1440px', notRead('--gum-draft')],
+    ['--gum-allign: 50%', notRead('--gum-align')],
+    ['--gum-drafts-h: 900', notRead('--gum-draft-h')],
+    ['--gum-allign-h: 1', notRead('--gum-align-h')],
+    ['--gum-drafth: 900', notRead('--gum-draft-h')],
+    ['--gum-alignh: 1', notRead('--gum-align-h')],
+    ['--gum-draftH: 900px', notRead('--gum-draft-h')],
+  ])('warns about %s', async (declaration, reason) => {
+    expect(await run(`:root { ${declaration} }`)).toEqual(both(line(declaration, reason)))
+  })
+
+  it.each([
+    'q',
+    'rcap',
+    'ric',
+    'rlh',
+    'dvmin',
+    'lvmax',
+    'svi',
+    'vb',
+    'cqmin',
+    'cqw',
+    'pc',
+    'ex',
+    'ch',
+  ])('takes %s as a length unit', async (unit) => {
+    const declaration = `--gum-draft: 2${unit}`
+    expect(await run(`:root { ${declaration} }`)).toEqual(
+      both(line(declaration, needs('design width', '1440'))),
+    )
+  })
+
+  it.each([
+    ':root { --gum-draft: 1440px !important }',
+    ':root { --gum-draft: /* desktop */ 1440px /* px */ }',
+    '@media (width < 768px) { :root { --gum-draft: 1440px } }',
+    '.card { --gum-draft: 1440px }',
+    '.card { &:hover { --gum-draft: 1440px } }',
+  ])('warns once about %s', async (css) => {
+    expect(await run(css)).toEqual(both(line('--gum-draft: 1440px', noUnit('1440'))))
+  })
+
+  it('warns about a unit in capitals, in the words of each parser', async () => {
+    expect(await run(':root { --gum-draft: 1440PX }')).toEqual({
+      visitor: [line('--gum-draft: 1440px', noUnit('1440'))],
+      plugin: [line('--gum-draft: 1440PX', noUnit('1440'))],
+    })
+  })
+
+  it.each([
+    '--gum-draft: 1440',
+    '--gum-align: .5',
+    '--gum-max: initial',
+    '--gum-draft: inherit',
+    '--gum-draft: var(--design)',
+    '--gum-draft: calc(1440 / 2)',
+    '--gum-draft: 1440 px',
+    '--gum-draft: 1440/**/px',
+    '--gum-draft: 1440s',
+    '--gum-draft: 90deg',
+    '--gum-draft: 1440foo',
+    '--gum-drafts: 200ms',
+    '--gum-drafts: var(--x)',
+    '--gum-draft-mobile: 375',
+    '--gum-draft2: 375',
+    '--gum-size: 16px',
+    '--gum-mix: 0.5',
+    '--gum-maxx: 1920',
+    '--gum-mx: 4px',
+    '--gum-maxw: 1200px',
+    '--gum-drift: 2px',
+    '--gum-draft-w: 1440',
+    '--gum-drafth-: 900',
+    '--my-gum-draft: 1440px',
+    '--gumdraft: 1440',
+    '--gm-draft: 1440',
+    '--gum--draft: 1440',
+  ])('says nothing about %s', async (declaration) => {
+    expect(await run(`:root { ${declaration} }`)).toEqual(both())
   })
 })
