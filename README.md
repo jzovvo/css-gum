@@ -335,6 +335,46 @@ Look at the terminal first: wrong arguments, a setting with a unit such as `px` 
 
 **Fixed it, but the warning keeps coming?** Tailwind holds on to old classes during development. Restart the dev server.
 
+**stylelint or Biome reports `vw(300)` as an unknown value or function?** Your CSS is fine. They read it before css-gum converts it, so tell them which functions are css-gum's.
+
+For stylelint, add these rules to the config you already have, and keep your own `extends`:
+
+```json
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "declaration-property-value-no-unknown": [
+      true,
+      { "ignoreProperties": { "/.+/": "/\\b([dls]?v[wh][ce]?|percent|em|lh)\\(/" } }
+    ],
+    "function-no-unknown": [true, { "ignoreFunctions": ["/^([dls]?v[wh][ce]?|percent|em|lh)$/"] }]
+  }
+}
+```
+
+Only if you already set one of these two rules: don't replace your list, add css-gum's pattern to it. In `ignoreProperties`, add it to each of your entries (`["yours", "css-gum's"]`). If you have no `/.+/` entry, put css-gum's after them.
+
+After adding them, is a correctly spelled function that is not css-gum's, such as `v-bind()` or `theme()`, reported as unknown? That is not your mistake either: add its name to both patterns (`…|lh|v-bind`, and `spacing` for `--spacing()`). Same for a function renamed with `names` (`…|lh|gw`).
+
+For Biome 2.4 or later, add this to your `biome.json`:
+
+```json
+{
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnknownFunction": {
+          "level": "error",
+          "options": { "ignore": ["vw", "vwc", "vwe", "percent"] }
+        }
+      }
+    }
+  }
+}
+```
+
+Biome takes names one by one, so only the four most used are listed. Add any other you use, such as `dvh` or `lh`, and swap in the new name for a function renamed with `names`.
+
 ## I am on 1.x
 
 v2 is not compatible. Older projects can stay on 1.4.3 (`npm install css-gum@1.4.3`), documented in the [1.4.3 README](https://github.com/jzovvo/css-gum/blob/v1.4.3/README.md).

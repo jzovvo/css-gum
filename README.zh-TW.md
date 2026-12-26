@@ -335,6 +335,46 @@ export default {
 
 **改對了，終端機還在提醒？** Tailwind 開發時會留著舊的 class，重啟 dev server 就好。
 
+**stylelint 或 Biome 說 `vw(300)` 是 unknown value 或 unknown function？** 你沒寫錯。它們看的是 css-gum 換算之前的 CSS，要跟它們說哪些函數是 css-gum 的。
+
+stylelint：把這些規則加進你原本的設定檔，`extends` 照你原本的：
+
+```json
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "declaration-property-value-no-unknown": [
+      true,
+      { "ignoreProperties": { "/.+/": "/\\b([dls]?v[wh][ce]?|percent|em|lh)\\(/" } }
+    ],
+    "function-no-unknown": [true, { "ignoreFunctions": ["/^([dls]?v[wh][ce]?|percent|em|lh)$/"] }]
+  }
+}
+```
+
+這兩條規則你原本就設過才要看：別整條換掉，把 css-gum 的比對式加進你的清單。`ignoreProperties` 是你的每一項都要加（`["你的", "css-gum 的"]`）；沒有 `/.+/` 這一項的話，再把 css-gum 那一項接在後面。
+
+貼完之後，不是 css-gum 的函數、名字也沒打錯（例如 `v-bind()`、`theme()`），卻被說 unknown？你一樣沒寫錯：把它的名字加進兩條比對式（`…|lh|v-bind`；`--spacing()` 寫 `spacing`）。用 `names` 改過名字的函數也一樣（`…|lh|gw`）。
+
+Biome 要 2.4 以上，把這段加進 `biome.json`：
+
+```json
+{
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnknownFunction": {
+          "level": "error",
+          "options": { "ignore": ["vw", "vwc", "vwe", "percent"] }
+        }
+      }
+    }
+  }
+}
+```
+
+Biome 只能一個一個列名字，這裡只列最常用的四個，用到別的（例如 `dvh`、`lh`）自己加進去；用 `names` 改過名字的，換成新名字。
+
 ## 我在用 1.x
 
 v2 的寫法不相容，舊專案可以留在 1.4.3（`npm install css-gum@1.4.3`），文件在 [1.4.3 的 README](https://github.com/jzovvo/css-gum/blob/v1.4.3/README.zh-TW.md)。
