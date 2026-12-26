@@ -109,6 +109,7 @@ it.each(['vw(#fff)', 'vw(45deg)'])('keeps %s, which it cannot convert, as writte
 it('has types that fit the visitor option of another lightningcss version', () => {
   interface OtherVersionVisitor {
     Function?: (call: { name: string; arguments: 'changed-later'[] }) => void | { raw: string }
+    Declaration?: { custom?: (property: { name: string; value: 'changed-later'[] }) => void }
   }
 
   expectTypeOf(cssGumLightningcss()).toExtend<OtherVersionVisitor>()
