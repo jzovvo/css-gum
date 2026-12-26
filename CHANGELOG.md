@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-26
 
 css-gum 2.0 is a rewrite. You write the number from the design draft, `w-[vw(300)]`, and the browser picks the draft by viewport width. It is not compatible with 1.x: older projects can stay on 1.4.3. The README has a [1.x to v2 table](./README.md#i-am-on-1x).
 
