@@ -291,6 +291,8 @@ vw(300, 1440) // 'calc(300 * 100vw / 1440)'
 
 If a name clashes with something else, rename it in the plugin. With the settings below, you write `gw(300)` in CSS instead of `vw`.
 
+Renaming a function css-gum does not have, or giving two functions the same name, prints `[css-gum warn]` in the terminal.
+
 PostCSS (`postcss.config.mjs`):
 
 ```js
@@ -321,7 +323,7 @@ export default {
 
 ## Why is nothing happening?
 
-Look at the terminal first: a mistake in the arguments prints `[css-gum warn]`, and the page still opens. A misspelled name prints nothing, because css-gum cannot tell whether it is someone else's function.
+Look at the terminal first: a mistake in the arguments prints `[css-gum warn]`, and the page still opens. A misspelled name in your CSS prints nothing, because css-gum cannot tell whether it is someone else's function.
 
 **DevTools still shows `vw(300)`, or `gw(300)` after renaming?** css-gum did not run, or it still uses the old config. If you just changed the config, follow [After changing the config](#after-changing-the-config) first. Still the same? Check whether your project uses another PostCSS config. If it does, [add css-gum there](#how-do-i-install-it) and do the same again.
 

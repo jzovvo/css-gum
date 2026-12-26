@@ -3,6 +3,7 @@ import postcss from 'postcss'
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import type { GumOptions } from '../../src/css-calls'
 import { gumNames } from '../../src/formulas'
+import { vh, vw } from '../../src/index'
 import cssGumLightningcss from '../../src/lightningcss'
 import cssGumPostcss from '../../src/postcss'
 
@@ -123,6 +124,34 @@ describe('names', () => {
     expect(visitor).toEqual(plugin)
     expect(visitor.css).toContain('vw(300)')
     expect(visitor.css).not.toContain('gw(')
+  })
+
+  it.each([
+    [
+      { vvw: 'gw' },
+      'css-gum has no function called "vvw"',
+      `.a { width: ${vw(1)}; height: ${vh(1)} }`,
+    ],
+    [{ vw: 'vh' }, 'vw and vh share the name "vh"', `.a { width: vw(1); height: ${vh(1)} }`],
+    [{ vw: 'gw', vh: 'gw' }, 'vw and vh share the name "gw"', '.a { width: vw(1); height: vh(1) }'],
+  ])('warns once about %o and converts all the same', async (names, reason, expected) => {
+    const { visitor, plugin } = await compare('.a { width: vw(1); height: vh(1) }', {
+      names,
+    } as GumOptions)
+
+    expect(visitor).toEqual(plugin)
+    expect(visitor.css).toBe(print(expected, { minify: true }))
+    expect(visitor.warnings).toEqual([expect.stringContaining(`names option: ${reason}`)])
+  })
+
+  it('lets two functions swap names without a warning', async () => {
+    const { visitor, plugin } = await compare('.a { width: vw(1); height: vh(1) }', {
+      names: { vw: 'vh', vh: 'vw' },
+    })
+
+    expect(visitor).toEqual(plugin)
+    expect(visitor.css).toBe(print(`.a { width: ${vh(1)}; height: ${vw(1)} }`, { minify: true }))
+    expect(visitor.warnings).toEqual([])
   })
 
   it('warns with the name that was written', async () => {
