@@ -335,6 +335,44 @@ export default {
 
 **改對了，終端機還在提醒？** Tailwind 開發時會留著舊的 class，重啟 dev server 就好。
 
+**stylelint 或 Biome 說 `vw(300)` 是 unknown value 或 unknown function？** 你沒寫錯。它們看的是 css-gum 換算之前的 CSS，要跟它們說哪些函數是 css-gum 的。
+
+stylelint：把這些規則加進你原本的設定檔（`extends` 照你原本的）：
+
+```json
+{
+  "extends": "stylelint-config-standard",
+  "rules": {
+    "declaration-property-value-no-unknown": [
+      true,
+      { "ignoreProperties": { "/.+/": "/\\b([dls]?v[wh][ce]?|percent|em|lh)\\(/" } }
+    ],
+    "function-no-unknown": [true, { "ignoreFunctions": ["/^([dls]?v[wh][ce]?|percent|em|lh)$/"] }]
+  }
+}
+```
+
+Biome 要 2.4 以上，把這段加進 `biome.json`：
+
+```json
+{
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUnknownFunction": {
+          "level": "error",
+          "options": { "ignore": ["vw", "vwc", "vwe", "percent"] }
+        }
+      }
+    }
+  }
+}
+```
+
+Biome 只能一個一個列名字，這裡只列最常用的四個，用到別的（例如 `dvh`、`lh`）自己加進去。
+
+用 `names` 改過函數名字的，新名字也要加：Biome 加進 `ignore` 清單，stylelint 兩條規則的比對式都加（`…|lh|gw`）。
+
 ## 我在用 1.x
 
 v2 的寫法不相容，舊專案可以留在 1.4.3（`npm install css-gum@1.4.3`），文件在 [1.4.3 的 README](https://github.com/jzovvo/css-gum/blob/v1.4.3/README.zh-TW.md)。
