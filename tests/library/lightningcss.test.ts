@@ -107,6 +107,23 @@ it.each(['vw(#fff)', 'vw(45deg)'])('keeps %s, which it cannot convert, as writte
   expect(print(css, { visitor: cssGumLightningcss() })).toBe(print(css))
 })
 
+it.each(['0e99912', '0e999%', '0e999px', '0e999foo', 'var(--a, 0e999)', 'f(0e999)'])(
+  'leaves a custom property holding %s as it is, without a warning',
+  (value) => {
+    const css = `:root { --commit: ${value} }`
+
+    expect(print(css, { visitor: cssGumLightningcss() })).toBe(print(css))
+    expect(takeWarnings()).toEqual([])
+  },
+)
+
+it.each(['vw(0e999)', 'vw(300, 0e999px)', 'percent(0e999%, 1)'])(
+  'does not fail the build on %s',
+  (call) => {
+    expect(() => print(`.a { width: ${call} }`, { visitor: cssGumLightningcss() })).not.toThrow()
+  },
+)
+
 it('has types that fit the visitor option of another lightningcss version', () => {
   interface OtherVersionVisitor {
     Function?: (call: { name: string; arguments: 'changed-later'[] }) => void | { raw: string }
